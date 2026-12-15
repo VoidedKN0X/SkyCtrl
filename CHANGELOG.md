@@ -4,6 +4,15 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.3 (2026-12-15)
+
+### Fixed
+- A notification or app shortcut tapped after Android had closed SkyCtrl in the background is no longer ignored.
+- **Phone on its side:** screens keep clear of the navigation buttons and the camera cutout at the left or right edge.
+- **Large text:** the bottom bar shows the selected tab's name only when it fits whole (no "Vi…"); a switch's explanation in Settings is never cut short.
+- **French:** "Mis à jour à l'instant" with a small letter mid-sentence; a date there keeps its capitals in English.
+- **Large text:** "Now" in the next 24 hours stays on one line.
+
 ## v0.1.2 (2026-12-15)
 
 ### Fixed

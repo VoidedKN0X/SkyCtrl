@@ -129,10 +129,11 @@ object Fmt {
             d < 60 -> context.getString(R.string.just_now)
             d < 3600 -> context.getString(R.string.min_ago, (d / 60).toInt())
             d < 86400 -> context.getString(R.string.h_ago, (d / 3600).toInt())
-            else -> dateTime(u, Zone.local(), t)
+            // A date keeps its capitals ("Tue 15 Dec") in English, also mid-sentence.
+            else -> return dateTime(u, Zone.local(), t)
         }
         if (!inline || s.length < 2) return s
-        return if (s[0].isUpperCase() && s[1].isLowerCase()) s[0].lowercase(locale()) + s.substring(1) else s
+        return if (s[0].isUpperCase() && !s[1].isUpperCase()) s[0].lowercase(locale()) + s.substring(1) else s
     }
 
     /** "9 h 12 min". */
