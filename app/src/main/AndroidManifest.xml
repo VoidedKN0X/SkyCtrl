@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Talks straight to public weather services over HTTPS (Open-Meteo, MET Norway, MeteoAlarm, GISCO): no
+         account, no key, no other server. Network state: the background check only runs with a connection. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- "Current location" (off until you turn it on): the approximate location only, from Android's own
+         location service. Never in the background on its own: the background check uses the last known spot. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Weather warnings, "rain soon", the current weather and the morning forecast (all off until you turn them
+         on). Android asks you first. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- "Run in the background": the planned check survives a restart of the phone. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Fingerprint unlock for the app lock: lets SkyCtrl ask Android for its own fingerprint prompt and check
+         whether the phone has a strong fingerprint sensor. Without it the fingerprint option never shows. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Hides other apps' floating windows over the lock and PIN screens only. Install-time permission, no prompt. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
+    <!-- Not a phone-only app: location and a GPS are optional. -->
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+
+    <!-- intentMatchingFlags (Android 16+): other apps can only start SkyCtrl with an intent that matches its
+         filters (the launcher, and its app shortcuts). -->
+    <application
+        android:name=".SkyCtrlApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:enableOnBackInvokedCallback="true"
+        android:intentMatchingFlags="enforceIntentFilter"
+        android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SkyCtrl">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The app shortcuts (long-press the icon) and SkyCtrl's notifications: a tab or a place to show. -->
+            <intent-filter>
+                <action android:name="com.vknxworks.skyctrl.OPEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- The background check ("Run in the background"), run by Android's JobScheduler when it's due. -->
+        <service
+            android:name=".background.CheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- No downloadable emoji font: don't let androidx.emoji2 look one up from a font provider
+             at start-up. Emoji are drawn with the phone's own emoji font instead. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
+    </application>
+</manifest>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: a sun behind a cloud, in one colour (Android tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.5,3.5m-0.9,0a0.9,0.9 0,1 1,1.8 0a0.9,0.9 0,1 1,-1.8 0M3.5,8.5m-0.9,0a0.9,0.9 0,1 1,1.8 0a0.9,0.9 0,1 1,-1.8 0M4.95,4.95m-0.9,0a0.9,0.9 0,1 1,1.8 0a0.9,0.9 0,1 1,-1.8 0M12.05,4.95m-0.9,0a0.9,0.9 0,1 1,1.8 0a0.9,0.9 0,1 1,-1.8 0M4.95,12.05m-0.9,0a0.9,0.9 0,1 1,1.8 0a0.9,0.9 0,1 1,-1.8 0M8.5,5.5A3,3 0,0 0,5.5 8.5A3,3 0,0 0,7.1 11.15A6.4,6.4 0,0 1,11.4 7.75A3,3 0,0 0,8.5 5.5Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.5,20.5h10a4,4 0,0 0,0.55 -7.96A5.5,5.5 0,0 0,7.6 12.05A4.25,4.25 0,0 0,7.5 20.5Z" />
+</vector>

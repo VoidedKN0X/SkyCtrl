@@ -1,0 +1,23 @@
+# Changelog
+
+What changed in each SkyCtrl release. Every release on the [Releases page](https://github.com/VoidedKN0X/SkyCtrl/releases) also lists the exact changes in that build.
+
+To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
+
+## v0.1.0 (2026-12-15)
+
+The first Android version of SkyCtrl, the Ctrl series' weather app (until now only on Linux phones). No account, no key, no Google location services.
+
+### New
+- **Places:** search any city, town or village in your language, rename, reorder and remove them, each with its weather now; **Current location** from Android's own location service (approximate only, off until you allow it).
+- **Today:** warnings, the current weather on an animated sky, the next 2 hours of rain, the next 24 hours, the week, and detail tiles for wind, humidity, UV, pressure, visibility, clouds, precipitation and feels like.
+- **Hourly** charts for the next 48 hours (temperature, precipitation, wind, UV, humidity, pressure, clouds) and every hour's details; **Daily** for up to 16 days, with a page per day.
+- **Air quality and pollen** from CAMS, with the European and US index, every pollutant, the next days and hours.
+- **Sun and moon**, worked out on the phone: sunrise, sunset, the sun's arc, the moon's phase, moonrise and moonset.
+- **Official weather warnings** for Europe from MeteoAlarm, in your language where the weather service sends it.
+- **Sources:** Open-Meteo or MET Norway. **Units** for temperature, wind, precipitation, pressure, distance and time.
+- **Notifications** with Run in the background: new warnings, rain soon, an always up-to-date current weather notification and a morning forecast.
+- **Offline:** the last forecast of each place is kept, encrypted, and shown without a connection.
+- **App shortcuts:** Places, Add a place, 16-day forecast.
+- **Backup and restore** of places and settings in the same format as SkyCtrl for Linux, the **app lock** with PIN and fingerprint, **Hide in screenshots** and **Hide in recent apps**.
+- English, Dutch, French and German.

@@ -1,0 +1,236 @@
+package com.vknxworks.skyctrl.ui.nav
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.WbCloudy
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.WbCloudy
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.vknxworks.skyctrl.R
+import com.vknxworks.skyctrl.container
+import com.vknxworks.skyctrl.ui.components.CtrlBottomBar
+import com.vknxworks.skyctrl.ui.components.LocalBottomClearance
+import com.vknxworks.skyctrl.ui.components.TabItem
+import com.vknxworks.skyctrl.ui.places.PlacesScreen
+import com.vknxworks.skyctrl.ui.places.SearchScreen
+import com.vknxworks.skyctrl.ui.settings.SettingsScreen
+import com.vknxworks.skyctrl.ui.settings.YouScreen
+import com.vknxworks.skyctrl.ui.theme.CtrlColors
+import com.vknxworks.skyctrl.ui.theme.LocalCtrlColors
+import com.vknxworks.skyctrl.ui.theme.PulseStatusBar
+import com.vknxworks.skyctrl.ui.theme.islandSource
+import com.vknxworks.skyctrl.ui.theme.pulseBackground
+import com.vknxworks.skyctrl.ui.theme.pulseGlow
+import com.vknxworks.skyctrl.ui.weather.AirScreen
+import com.vknxworks.skyctrl.ui.weather.AlertsScreen
+import com.vknxworks.skyctrl.ui.weather.DailyScreen
+import com.vknxworks.skyctrl.ui.weather.DayScreen
+import com.vknxworks.skyctrl.ui.weather.HourlyScreen
+import com.vknxworks.skyctrl.ui.weather.TodayScreen
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** Selects a tab: 0 Today, 1 Hourly, 2 Daily, 3 Places. */
+val LocalTabs = staticCompositionLocalOf<(Int) -> Unit> { {} }
+
+@Composable
+fun AppRoot() {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) {
+        MainScaffold()
+    }
+}
+
+private data class TopDest(val route: Any, @StringRes val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)
+
+/** The tab's icon and its name in the phone's language. */
+@Composable
+private fun TopDest.item(): TabItem = TabItem(stringResource(label), icon, selectedIcon)
+
+/** Only content tabs: Settings, Backup and About open from the profile picture. */
+private val topDestinations = listOf(
+    TopDest(TodayRoute, R.string.tab_today, Icons.Outlined.WbCloudy, Icons.Filled.WbCloudy),
+    TopDest(HourlyRoute, R.string.tab_hourly, Icons.Outlined.Schedule, Icons.Filled.Schedule),
+    TopDest(DailyRoute, R.string.tab_daily, Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
+    TopDest(PlacesRoute, R.string.places, Icons.Outlined.Place, Icons.Filled.Place),
+)
+
+/**
+ * What to open, from a notification ("place/<id>", "alerts/<id>"), an app shortcut ("places", "search", "daily")
+ * or another launch; run once the tabs show (after the lock screen).
+ */
+object LaunchTargets {
+    val pending = MutableStateFlow<String?>(null)
+}
+
+@Composable
+private fun MainScaffold() {
+    val navController = rememberNavController()
+    val navigator = remember(navController) { Navigator(navController) }
+    val backStack by navController.currentBackStackEntryAsState()
+    val dest = backStack?.destination
+    val selectedIndex = topDestinations.indexOfFirst { top -> dest?.hierarchy?.any { it.hasRoute(top.route::class) } == true }
+    val c = androidx.compose.ui.platform.LocalContext.current.container
+
+    fun selectTab(i: Int) {
+        navController.navigate(topDestinations[i].route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    val target by LaunchTargets.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(target) {
+        val t = target ?: return@LaunchedEffect
+        LaunchTargets.pending.value = null
+        val parts = t.split('/')
+        val id = parts.getOrNull(1).orEmpty()
+        when (parts[0]) {
+            "today" -> selectTab(0)
+            "hourly" -> selectTab(1)
+            "daily" -> selectTab(2)
+            "places" -> selectTab(3)
+            "search" -> {
+                selectTab(3)
+                navigator.navigate(SearchRoute)
+            }
+            "place", "alerts" -> {
+                c.places.load()
+                if (c.places.find(id) != null) c.places.select(id)
+                selectTab(0)
+                if (parts[0] == "alerts") navigator.navigate(AlertsRoute)
+            }
+        }
+    }
+
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalTabs provides ::selectTab) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
+            if (maxWidth >= 600.dp) {
+                // Tablets and unfolded foldables: a side rail.
+                Row(Modifier.fillMaxSize()) {
+                    NavigationRail(
+                        containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.fillMaxHeight().statusBarsPadding(),
+                    ) {
+                        Spacer(Modifier.weight(1f))
+                        topDestinations.forEachIndexed { i, d ->
+                            val top = d.item()
+                            val selected = i == selectedIndex
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { selectTab(i) },
+                                icon = { Icon(if (selected) top.selectedIcon else top.icon, contentDescription = top.label) },
+                                label = { Text(top.label) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = CtrlColors.OnAccent,
+                                    selectedTextColor = CtrlColors.Text,
+                                    indicatorColor = CtrlColors.Accent,
+                                    unselectedIconColor = CtrlColors.Muted,
+                                    unselectedTextColor = CtrlColors.Muted,
+                                ),
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController) }
+                }
+            } else {
+                PhoneLayout(navController, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
+            }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
+        }
+    }
+}
+
+/**
+ * Phones: content runs edge to edge and scrolls under the floating bottom bar (20dp from the sides, 28dp above the
+ * navigation bar). The bar shows on the main tabs; pushed screens get the full height.
+ */
+@Composable
+private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, selectedIndex: Int, onSelect: (Int) -> Unit) {
+    val density = LocalDensity.current
+    var overlayHeight by remember { mutableStateOf(0.dp) }
+    CompositionLocalProvider(LocalBottomClearance provides if (showTabs) overlayHeight else 0.dp) {
+        Box(Modifier.fillMaxSize()) {
+            AppNavHost(navController)
+            AnimatedVisibility(
+                visible = showTabs,
+                enter = fadeIn() + slideInVertically { it / 2 },
+                exit = fadeOut() + slideOutVertically { it / 2 },
+                modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { overlayHeight = with(density) { it.height.toDp() } },
+            ) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
+                    CtrlBottomBar(items = topDestinations.map { it.item() }, selectedIndex = selectedIndex, onSelect = onSelect)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppNavHost(navController: NavHostController) {
+    NavHost(navController, startDestination = TodayRoute, modifier = Modifier.islandSource()) {
+        composable<TodayRoute> { TodayScreen() }
+        composable<HourlyRoute> { HourlyScreen() }
+        composable<DailyRoute> { DailyScreen() }
+        composable<PlacesRoute> { PlacesScreen() }
+        composable<YouRoute> { YouScreen() }
+        composable<SettingsRoute> { SettingsScreen() }
+        composable<AirRoute> { AirScreen() }
+        composable<AlertsRoute> { AlertsScreen() }
+        composable<SearchRoute> { SearchScreen() }
+        composable<DayRoute> { DayScreen(it.toRoute<DayRoute>().index) }
+    }
+}

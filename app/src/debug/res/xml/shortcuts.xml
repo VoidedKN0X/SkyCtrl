@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug build: the same shortcuts for com.vknxworks.skyctrl.debug. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="places"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_place"
+        android:shortcutShortLabel="@string/places">
+        <intent
+            android:action="com.vknxworks.skyctrl.OPEN"
+            android:targetPackage="com.vknxworks.skyctrl.debug"
+            android:targetClass="com.vknxworks.skyctrl.MainActivity">
+            <extra android:name="target" android:value="places" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="add-place"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/add_a_place">
+        <intent
+            android:action="com.vknxworks.skyctrl.OPEN"
+            android:targetPackage="com.vknxworks.skyctrl.debug"
+            android:targetClass="com.vknxworks.skyctrl.MainActivity">
+            <extra android:name="target" android:value="search" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="daily"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_daily"
+        android:shortcutShortLabel="@string/shortcut_daily">
+        <intent
+            android:action="com.vknxworks.skyctrl.OPEN"
+            android:targetPackage="com.vknxworks.skyctrl.debug"
+            android:targetClass="com.vknxworks.skyctrl.MainActivity">
+            <extra android:name="target" android:value="daily" />
+        </intent>
+    </shortcut>
+</shortcuts>
