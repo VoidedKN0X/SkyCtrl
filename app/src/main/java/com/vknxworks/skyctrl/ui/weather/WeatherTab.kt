@@ -272,7 +272,12 @@ fun Tile(icon: ImageVector, title: String, value: String, sub: String, modifier:
     CtrlCard(modifier, padding = PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, null, Modifier.size(14.dp), tint = CtrlColors.Muted)
-            Text(title.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted)
+            // Long words in a narrow tile ("NIEDERSCHLAG" at large text) break at a hyphen, not anywhere.
+            Text(
+                title.uppercase(),
+                style = CtrlType.Label.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto, lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph),
+                color = CtrlColors.Muted,
+            )
         }
         Spacer(Modifier.size(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

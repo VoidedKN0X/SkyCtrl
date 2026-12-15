@@ -4,6 +4,18 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.1 (2026-12-15)
+
+### Changed
+- The **bottom bar** sits lower, closer to the bottom edge, like the other Ctrl apps.
+
+### Fixed
+- **A day's page, air quality or warnings** reopened by Android after it had closed SkyCtrl in the background showed "No daily forecast" until you went back; the kept forecast is now read for every screen.
+- **Notifications turned off** (the question declined, or off in Android's settings) now show as a row under Run in the background that opens Android's notification settings, not only as a short message.
+- **Large text:** the bottom bar's tabs always fit (the selected tab's name shortens if it must), and long words in the detail tiles break at a hyphen ("NIEDER-SCHLAG") instead of anywhere.
+- **Back** tapped twice quickly could close the main screen too and leave an empty screen.
+- Empty screens' buttons no longer hide behind the bottom bar at large text sizes.
+
 ## v0.1.0 (2026-12-15)
 
 The first Android version of SkyCtrl, the Ctrl series' weather app (until now only on Linux phones). No account, no key, no Google location services.

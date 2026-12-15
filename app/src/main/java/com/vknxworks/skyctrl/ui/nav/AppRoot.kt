@@ -122,6 +122,11 @@ private fun MainScaffold() {
     val dest = backStack?.destination
     val selectedIndex = topDestinations.indexOfFirst { top -> dest?.hierarchy?.any { it.hasRoute(top.route::class) } == true }
     val c = androidx.compose.ui.platform.LocalContext.current.container
+    // The kept forecast of the shown place, read here for every screen: after Android ended the process, a restored
+    // day, air quality or warnings page comes back before (or without) the tab that used to read it.
+    val placesNow by c.places.places.collectAsStateWithLifecycle()
+    val shownPlace = placesNow.selectedPlace()?.id
+    LaunchedEffect(shownPlace) { shownPlace?.let { c.weather.ensureLoaded(it) } }
 
     fun selectTab(i: Int) {
         navController.navigate(topDestinations[i].route) {
@@ -211,7 +216,7 @@ private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, sel
                 exit = fadeOut() + slideOutVertically { it / 2 },
                 modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { overlayHeight = with(density) { it.height.toDp() } },
             ) {
-                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp)) {
                     CtrlBottomBar(items = topDestinations.map { it.item() }, selectedIndex = selectedIndex, onSelect = onSelect)
                 }
             }

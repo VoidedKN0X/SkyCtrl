@@ -1,5 +1,9 @@
 package com.vknxworks.skyctrl.ui.settings
 
+import com.vknxworks.skyctrl.ui.theme.CtrlColors
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.NotificationsOff
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -177,6 +181,30 @@ private fun NotificationsGroup(settings: AppSettings, set: (() -> Unit, (AppSett
             }
         }
         if (settings.background) {
+            // Notifications turned off for SkyCtrl (the question was declined, or in Android's settings): say so here
+            // too, not only in a toast, with a way to turn them on. Checked again whenever the screen comes back.
+            var allowed by remember { mutableStateOf(Notifier(context).allowed()) }
+            androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                allowed = Notifier(context).allowed()
+                onPauseOrDispose { }
+            }
+            if (!allowed) {
+                GroupRow(
+                    stringResource(R.string.notifications_off_phone),
+                    icon = Icons.Outlined.NotificationsOff,
+                    iconTint = CtrlColors.Error,
+                    showChevron = true,
+                    onClick = {
+                        AppLock.expectReturn()
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
+                            )
+                        }
+                    },
+                )
+            }
             GroupChoice(
                 stringResource(R.string.how_often),
                 INTERVALS.map { m ->
