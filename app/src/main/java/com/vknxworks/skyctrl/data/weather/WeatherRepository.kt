@@ -120,11 +120,12 @@ class WeatherRepository(
             val p = places.find(Place.HERE)
             if (p == null || (p.lat == 0.0 && p.lon == 0.0)) throw ApiException(f)
         }
+        // In the background Android only lets SkyCtrl ask while it's open: the last known spot.
+        if (background) return lastKnownOr(Failure.NO_LOCATION)
         when (val fix = locator.current()) {
             is Locator.Fix.At -> places.update { ps -> ps.movedHere(fix.lat, fix.lon) ?: ps }
             Locator.Fix.PhoneOff -> throw ApiException(Failure.LOCATION_OFF_PHONE)
-            // The last known spot still works (in the background Android only lets SkyCtrl ask while it's open).
-            Locator.Fix.NotAllowed -> if (background) lastKnownOr(Failure.NO_LOCATION) else throw ApiException(Failure.LOCATION_OFF_APP)
+            Locator.Fix.NotAllowed -> throw ApiException(Failure.LOCATION_OFF_APP)
             Locator.Fix.NoFix -> lastKnownOr(Failure.NO_LOCATION)
         }
     }
