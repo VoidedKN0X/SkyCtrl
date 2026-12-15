@@ -4,6 +4,11 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.2 (2026-12-15)
+
+### Fixed
+- An empty screen inside a scrolling page (no forecast or no results yet) could close SkyCtrl in 0.1.1; it shows its message again.
+
 ## v0.1.1 (2026-12-15)
 
 ### Changed
