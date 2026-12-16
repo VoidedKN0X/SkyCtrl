@@ -123,7 +123,7 @@ fun HourRow(h: Hour, zone: Zone, u: UnitPrefs, now: Long) {
     var open by rememberSaveable(h.time) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { open = !open }.padding(horizontal = 8.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (h.time <= now) stringResource(R.string.now) else Units.clock(u, zone, h.time), style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 64.dp))
+            Text(if (h.time <= now) stringResource(R.string.now) else Units.clock(u, zone, h.time), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false, modifier = Modifier.widthIn(min = 64.dp))
             WeatherIcon(h.cond, h.day, Modifier.size(28.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Fmt.cond(h.cond)), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

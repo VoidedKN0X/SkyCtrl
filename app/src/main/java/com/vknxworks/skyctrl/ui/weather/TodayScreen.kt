@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vknxworks.skyctrl.R
@@ -199,7 +200,7 @@ private fun NextHours(v: WeatherView) {
             v.forecast.hoursFrom(v.now).take(25).forEach { h ->
                 // At least 54 dp, wider when large text needs it ("Maintenant" on one line, not broken in two).
                 Column(Modifier.widthIn(min = 54.dp).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(if (h.time <= v.now) stringResource(R.string.now) else Units.hour(v.units, v.zone, h.time), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, softWrap = false)
+                    Text(if (h.time <= v.now) stringResource(R.string.now) else Units.hour(v.units, v.zone, h.time), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
                     WeatherIcon(h.cond, h.day, Modifier.size(30.dp))
                     Text(Units.temp(v.units, h.temp), style = MaterialTheme.typography.titleSmall)
                     Text(h.precipProb?.takeIf { it >= 10.0 }?.let(Units::percent) ?: "", style = MaterialTheme.typography.bodySmall, color = Charts.RAIN)
