@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/SkyCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-today.png" width="200" alt="Today">
+<img src=".github/assets/screenshots/2-hourly.png" width="200" alt="Hourly">
+<img src=".github/assets/screenshots/3-daily.png" width="200" alt="Daily">
+<img src=".github/assets/screenshots/4-details.png" width="200" alt="Details">
+</p>
+
 ## Features
 
 - **Places:** search any city, town or village (Open-Meteo's geocoding, from GeoNames) in your language; rename ("Home"), reorder and remove places; each shows its weather now in the list. Up to 30 places
