@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import com.vknxworks.skyctrl.R
@@ -123,15 +124,20 @@ fun HourRow(h: Hour, zone: Zone, u: UnitPrefs, now: Long) {
     var open by rememberSaveable(h.time) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { open = !open }.padding(horizontal = 8.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (h.time <= now) stringResource(R.string.now) else Units.clock(u, zone, h.time), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false, modifier = Modifier.widthIn(min = 64.dp))
+            Text(if (h.time <= now) stringResource(R.string.now) else Units.clock(u, zone, h.time), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
+                // A fixed column: a long "Maintenant" in large text gets smaller instead of squeezing the weather beside it.
+                modifier = Modifier.width(64.dp * (1f + (androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f) - 1f) * 0.4f)),
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.bodyLarge.fontSize * 0.5f, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize, stepSize = 0.5.sp))
             WeatherIcon(h.cond, h.day, Modifier.size(28.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Fmt.cond(h.cond)), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // With large text the middle column is narrow: two lines before anything is cut.
+                val lines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 2 else 1
+                Text(stringResource(Fmt.cond(h.cond)), style = MaterialTheme.typography.bodyMedium, maxLines = lines, overflow = TextOverflow.Ellipsis)
                 val bits = mutableListOf<String>()
                 h.precipProb?.let { bits += stringResource(R.string.rain_chance, Units.percent(it)) }
                 if (h.precip >= 0.05) bits += Units.precip(u, h.precip)
                 bits += "${Units.wind(u, h.wind)} ${h.windDir?.let { stringResource(Fmt.compass(it)) } ?: ""}".trim()
-                Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = lines, overflow = TextOverflow.Ellipsis)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(Units.temp(u, h.temp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)

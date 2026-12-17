@@ -51,6 +51,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.skyctrl.R
@@ -321,15 +323,24 @@ fun DayRow(d: Day, allLo: Double, allHi: Double, nowTemp: Double?, v: WeatherVie
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Column(Modifier.width(84.dp)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(Fmt.dateShort(v.zone, d.time + 12 * 3600), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
+        // The columns grow a little with the text size (the bar keeps its room), and a value that then doesn't fit gets
+        // smaller: nothing wraps ("100" over "%") or is cut ("Donner…").
+        val grow = 1f + (LocalDensity.current.fontScale.coerceIn(1f, 2f) - 1f) * 0.3f
+        @Composable
+        fun Cell(text: String, style: androidx.compose.ui.text.TextStyle, color: androidx.compose.ui.graphics.Color, modifier: Modifier, end: Boolean = false) = Text(
+            text, style = style, color = color, modifier = modifier, maxLines = 1, softWrap = false,
+            textAlign = if (end) androidx.compose.ui.text.style.TextAlign.End else androidx.compose.ui.text.style.TextAlign.Start,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = style.fontSize * 0.6f, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        )
+        Column(Modifier.width(84.dp * grow)) {
+            Cell(name, MaterialTheme.typography.bodyLarge, CtrlColors.Text, Modifier.fillMaxWidth())
+            Cell(Fmt.dateShort(v.zone, d.time + 12 * 3600), MaterialTheme.typography.bodySmall, CtrlColors.Muted, Modifier.fillMaxWidth())
         }
         WeatherIcon(d.cond, true, Modifier.size(30.dp))
-        Text(d.precipProb?.takeIf { it >= 10.0 }?.let(Units::percent) ?: "", style = MaterialTheme.typography.bodySmall, color = Charts.RAIN, modifier = Modifier.width(36.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-        Text(Units.temp(u, d.min), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.width(36.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Cell(d.precipProb?.takeIf { it >= 10.0 }?.let(Units::percent) ?: "", MaterialTheme.typography.bodySmall, Charts.RAIN, Modifier.width(38.dp * grow), end = true)
+        Cell(Units.temp(u, d.min), MaterialTheme.typography.bodyMedium, CtrlColors.Muted, Modifier.width(36.dp * grow), end = true)
         Charts.RangeBar(d.min, d.max, allLo, allHi, nowTemp, Modifier.weight(1f))
-        Text(Units.temp(u, d.max), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(36.dp))
+        Cell(Units.temp(u, d.max), MaterialTheme.typography.bodyMedium, CtrlColors.Text, Modifier.width(36.dp * grow))
     }
 }
 

@@ -4,6 +4,19 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.4 (2026-12-18)
+
+### Fixed
+- **Daily list with large text:** the chance of rain and the temperatures no longer wrap onto two lines ("100" over "%"), and day names are no longer cut ("Donner…"). The columns grow a little and a value that still doesn't fit gets smaller.
+- **Hourly list with large text:** a long "Now" (like "Maintenant") no longer squeezes the weather beside it, which may take two lines.
+- The small print in the hourly chart no longer overlaps with large text.
+- The current tab always shows its name when there is room for it.
+- A switch's explanation is never cut short; tiles next to each other are the same height; sideways, the tab names keep clear of the screen's edge; single-line texts end in an ellipsis or shrink instead of being cut off.
+
+### Security
+- The keyboard is asked not to learn from what you type in SkyCtrl. Words it already knows are still suggested.
+- Releases are signed with APK Signature Scheme v3 as well as v2, with the same key: updates install as before.
+
 ## v0.1.3 (2026-12-15)
 
 ### Fixed

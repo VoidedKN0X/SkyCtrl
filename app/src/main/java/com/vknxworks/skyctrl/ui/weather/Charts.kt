@@ -106,6 +106,8 @@ object Charts {
     /** Text centred on x, with its top at y. */
     fun DrawScope.textC(m: TextMeasurer, s: String, x: Float, y: Float, sizeSp: Float, bold: Boolean, c: Color, a: Float = 1f) {
         if (s.isEmpty()) return
+        // The chart's rows are a fixed height: its small print grows with the text size only as far as the rows allow.
+        val sizeSp = sizeSp * minOf(fontScale, 1.1f) / fontScale
         val l = m.measure(s, TextStyle(fontSize = sizeSp.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, color = c.copy(alpha = c.alpha * a)))
         drawText(l, topLeft = Offset(x - l.size.width / 2f, y))
     }
@@ -290,7 +292,7 @@ object Charts {
                 ChartKind.Uv -> ""
             }
             if (unit.isNotEmpty()) {
-                val l = m.measure(unit, TextStyle(fontSize = 10.sp, color = ink.copy(alpha = 0.5f)))
+                val l = m.measure(unit, TextStyle(fontSize = (10f * minOf(fontScale, 1.1f) / fontScale).sp, color = ink.copy(alpha = 0.5f)))
                 drawText(l, topLeft = Offset(4f * d, h - 14f * d))
             }
         }
