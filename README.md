@@ -59,15 +59,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 
 If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X/SkyCtrl` in Obtainium by hand.
 
-## Getting started
-
-- **Add a place:** tap **Add a place**, type a city, town or village and pick it from the list. Or turn on **Current location** in the Places tab.
-- **Switch places:** tap the place's name at the top of Today, Hourly or Daily. The Places tab shows them all with their weather now; the ⋮ button renames, moves, removes a place or makes it the one notifications are about.
-- **Refresh:** forecasts refresh by themselves when they're older than 15 minutes; the refresh button at the top fetches one now.
-- **Notifications:** Settings > Notifications > **Run in the background**, then pick what you want. Android asks once whether SkyCtrl may send notifications.
-
-Settings and About are behind your profile picture at the top right of every tab.
-
 ## Is it safe to install?
 
 - **Open source.** All of SkyCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -103,6 +94,15 @@ No camera, storage, contacts, precise or background location permission.
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+- **Add a place:** tap **Add a place**, type a city, town or village and pick it from the list. Or turn on **Current location** in the Places tab.
+- **Switch places:** tap the place's name at the top of Today, Hourly or Daily. The Places tab shows them all with their weather now; the ⋮ button renames, moves, removes a place or makes it the one notifications are about.
+- **Refresh:** forecasts refresh by themselves when they're older than 15 minutes; the refresh button at the top fetches one now.
+- **Notifications:** Settings > Notifications > **Run in the background**, then pick what you want. Android asks once whether SkyCtrl may send notifications.
+
+Settings and About are behind your profile picture at the top right of every tab.
+
 ## App lock
 
 Turn it on under **Settings > Privacy and security > App lock** (tap your profile picture at the top right, then **Settings**). It's off until you turn it on.
@@ -126,6 +126,10 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 - Your places, the kept forecasts and the background check's notes are stored encrypted on the phone (AES-256-GCM, with a key protected by the phone's secure hardware). Settings are an ordinary file and hold nothing about where you are.
 - SkyCtrl is left out of Android's cloud backup and its phone-to-phone transfer, so nothing leaves the phone that way.
 - Links (a warning's web page, the sources and About links on the You page) open in your browser only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/SkyCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## What SkyCtrl can't do on Android
 
