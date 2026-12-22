@@ -394,6 +394,9 @@
     <string name="share_weather">Weer delen</string>
     <string name="share_weather_app_sub">Krijgt het weer van de plaats waar je meldingen over gaan</string>
     <string name="share_weather_none">Geen app om mee te delen</string>
-    <string name="share_weather_none_sub">Gadgetbridge (voor horloges) en andere apps die het weer op dezelfde manier aannemen, verschijnen hier zodra ze geïnstalleerd zijn.</string>
-    <string name="share_weather_footer">Uit tot je een app kiest. Die krijgt de naam van de plaats, het weer en de verwachting, maar niet de coördinaten, telkens als SkyCtrl het weer ophaalt. Terwijl SkyCtrl gesloten is, gebeurt dat alleen als \"Op de achtergrond draaien\" aanstaat.</string>
+    <string name="share_weather_none_sub">Gadgetbridge (voor horloges), de launcher Kvaesitso en andere apps die het weer op dezelfde manier aannemen, verschijnen hier zodra ze geïnstalleerd zijn.</string>
+    <string name="share_weather_footer">Uit tot je een app kiest. Die krijgt de naam van de plaats, het weer en de verwachting, maar niet de coördinaten, telkens als SkyCtrl het weer ophaalt. Terwijl SkyCtrl gesloten is, gebeurt dat alleen als \"Op de achtergrond draaien\" aanstaat. Een launcher vraagt er zelf om en krijgt het weer dat SkyCtrl het laatst ophaalde.</string>
+    <string name="kvaesitso_sub">Mag het weer lezen van de plaats waar je meldingen over gaan. Zet SkyCtrl daarna aan in de instellingen van de launcher, onder Plug-ins, en kies het als weerbron</string>
+    <string name="kvaesitso_description">Het weer van je plaats in SkyCtrl</string>
+    <string name="kvaesitso_no_place">Nog geen plaats toegevoegd</string>
 </resources>

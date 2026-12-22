@@ -398,6 +398,9 @@
     <string name="share_weather">Wetter teilen</string>
     <string name="share_weather_app_sub">Bekommt das Wetter des Ortes, um den es in deinen Benachrichtigungen geht</string>
     <string name="share_weather_none">Keine App zum Teilen</string>
-    <string name="share_weather_none_sub">Gadgetbridge (für Uhren) und andere Apps, die Wetter auf dieselbe Weise annehmen, erscheinen hier, sobald sie installiert sind.</string>
-    <string name="share_weather_footer">Aus, bis du eine App auswählst. Sie bekommt den Namen des Ortes, sein Wetter und die Vorhersage, aber nicht die Koordinaten, jedes Mal wenn SkyCtrl das Wetter abruft. Während SkyCtrl geschlossen ist, geschieht das nur, wenn „Im Hintergrund ausführen“ an ist.</string>
+    <string name="share_weather_none_sub">Gadgetbridge (für Uhren), der Launcher Kvaesitso und andere Apps, die Wetter auf dieselbe Weise annehmen, erscheinen hier, sobald sie installiert sind.</string>
+    <string name="share_weather_footer">Aus, bis du eine App auswählst. Sie bekommt den Namen des Ortes, sein Wetter und die Vorhersage, aber nicht die Koordinaten, jedes Mal wenn SkyCtrl das Wetter abruft. Während SkyCtrl geschlossen ist, geschieht das nur, wenn „Im Hintergrund ausführen“ an ist. Ein Launcher fragt selbst nach und bekommt das Wetter, das SkyCtrl zuletzt geholt hat.</string>
+    <string name="kvaesitso_sub">Darf das Wetter des Ortes lesen, um den es in deinen Benachrichtigungen geht. Schalte SkyCtrl danach in den Einstellungen des Launchers unter Plugins ein und wähle es als Wetterquelle</string>
+    <string name="kvaesitso_description">Das Wetter deines Ortes in SkyCtrl</string>
+    <string name="kvaesitso_no_place">Noch kein Ort hinzugefügt</string>
 </resources>

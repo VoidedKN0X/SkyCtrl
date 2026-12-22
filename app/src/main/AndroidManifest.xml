@@ -33,6 +33,9 @@
         </intent>
         <!-- A tap on the time in the clock widget opens the clock app: ClockCtrl, or the phone's own. -->
         <package android:name="com.vknxworks.clockctrl" />
+        <!-- The Kvaesitso launcher, for its switch under "Share weather". -->
+        <package android:name="de.mm20.launcher2.release" />
+        <package android:name="de.mm20.launcher2.nightly" />
         <intent>
             <action android:name="android.intent.action.SHOW_ALARMS" />
         </intent>
@@ -111,6 +114,23 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_clock_info" />
         </receiver>
+
+        <!-- The weather source for the Kvaesitso launcher. Disabled until you switch it on under "Share weather";
+             read-only, and only the launcher you switched on (package and certificate) gets an answer. -->
+        <provider
+            android:name=".data.share.KvaesitsoPlugin"
+            android:authorities="${applicationId}.kvaesitso"
+            android:enabled="false"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider">
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.action.PLUGIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="de.mm20.launcher2.plugin.description"
+                android:value="@string/kvaesitso_description" />
+        </provider>
 
         <!-- No downloadable emoji font: don't let androidx.emoji2 look one up from a font provider
              at start-up. Emoji are drawn with the phone's own emoji font instead. -->

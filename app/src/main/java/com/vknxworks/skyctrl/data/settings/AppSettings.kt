@@ -88,6 +88,8 @@ data class AppSettings(
     val hideInWidgets: Boolean = false,
     /** "Share weather": the package names of the apps that get it (none until you pick one; not in backups). */
     val shareWith: Set<String> = emptySet(),
+    /** The Kvaesitso launchers that may read the weather ("package/certificate"). Not in a backup either. */
+    val kvaesitso: Set<String> = emptySet(),
 ) {
     val anyNotifications: Boolean get() = notifyAlerts || notifyDaily || notifyCurrent || notifyRain
 
@@ -167,6 +169,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val hideRecents = booleanPreferencesKey("hide_recents")
         val hideInWidgets = booleanPreferencesKey("hide_in_widgets")
         val shareWith = stringSetPreferencesKey("share_with")
+        val kvaesitso = stringSetPreferencesKey("kvaesitso")
     }
 
     /** The saved settings; if the settings file can't be read, the defaults instead of a crash. */
@@ -224,6 +227,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             hideRecents = this[K.hideRecents] ?: false,
             hideInWidgets = this[K.hideInWidgets] ?: false,
             shareWith = this[K.shareWith] ?: emptySet(),
+            kvaesitso = this[K.kvaesitso] ?: emptySet(),
         ).checked()
     }
 
@@ -260,6 +264,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 p[K.hideRecents] = s.hideRecents
                 p[K.hideInWidgets] = s.hideInWidgets
                 p[K.shareWith] = s.shareWith
+                p[K.kvaesitso] = s.kvaesitso
             }
             // Whoever reads the settings right after this sees the change (the store's own update follows).
             saved?.let { current.value = it }

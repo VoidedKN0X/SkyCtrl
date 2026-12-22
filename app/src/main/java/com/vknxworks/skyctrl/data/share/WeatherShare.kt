@@ -49,7 +49,8 @@ object WeatherShare {
         val pm = context.packageManager
         return pm.queryBroadcastReceivers(Intent(ACTION), PackageManager.ResolveInfoFlags.of(0))
             .mapNotNull { it.activityInfo?.applicationInfo }
-            .filter { it.packageName != context.packageName }
+            // Kvaesitso listens too, but only uses it while Breezy Weather is installed: it has its own way (KvaesitsoShare).
+            .filter { it.packageName != context.packageName && !it.packageName.startsWith("de.mm20.launcher2") }
             .distinctBy { it.packageName }
             .map { ShareApp(it.packageName, it.loadLabel(pm).toString().take(60)) }
             .sortedBy { it.label.lowercase() }

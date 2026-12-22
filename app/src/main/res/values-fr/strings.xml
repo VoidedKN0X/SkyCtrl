@@ -398,6 +398,9 @@
     <string name="share_weather">Partager la météo</string>
     <string name="share_weather_app_sub">Reçoit la météo du lieu concerné par vos notifications</string>
     <string name="share_weather_none">Aucune application avec qui partager</string>
-    <string name="share_weather_none_sub">Gadgetbridge (pour les montres) et les autres applications qui acceptent la météo de la même façon apparaissent ici une fois installées.</string>
-    <string name="share_weather_footer">Désactivé tant que vous ne choisissez pas d\'application. Elle reçoit le nom du lieu, sa météo et ses prévisions, mais pas ses coordonnées, chaque fois que SkyCtrl récupère la météo. Quand SkyCtrl est fermée, cela n\'arrive qu\'avec « Fonctionner en arrière-plan » activé.</string>
+    <string name="share_weather_none_sub">Gadgetbridge (pour les montres), le lanceur Kvaesitso et les autres applications qui acceptent la météo de la même façon apparaissent ici une fois installées.</string>
+    <string name="share_weather_footer">Désactivé tant que vous ne choisissez pas d\'application. Elle reçoit le nom du lieu, sa météo et ses prévisions, mais pas ses coordonnées, chaque fois que SkyCtrl récupère la météo. Quand SkyCtrl est fermée, cela n\'arrive qu\'avec « Fonctionner en arrière-plan » activé. Un lanceur la demande lui-même et reçoit la dernière météo récupérée par SkyCtrl.</string>
+    <string name="kvaesitso_sub">Peut lire la météo du lieu de vos notifications. Activez ensuite SkyCtrl dans les paramètres du lanceur, sous Extensions, et choisissez-le comme source météo</string>
+    <string name="kvaesitso_description">La météo de votre lieu dans SkyCtrl</string>
+    <string name="kvaesitso_no_place">Aucun lieu ajouté</string>
 </resources>

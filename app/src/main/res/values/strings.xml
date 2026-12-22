@@ -427,6 +427,9 @@
     <string name="share_weather">Share weather</string>
     <string name="share_weather_app_sub">Gets the weather of the place your notifications are about</string>
     <string name="share_weather_none">No app to share with</string>
-    <string name="share_weather_none_sub">Gadgetbridge (for watches) and other apps that take weather the same way show up here once they\'re installed.</string>
-    <string name="share_weather_footer">Off until you pick an app. It gets the place\'s name, its weather and its forecast, but not its coordinates, each time SkyCtrl fetches the weather. While SkyCtrl is closed that only happens with \"Run in the background\" on.</string>
+    <string name="share_weather_none_sub">Gadgetbridge (for watches), the Kvaesitso launcher and other apps that take weather the same way show up here once they\'re installed.</string>
+    <string name="share_weather_footer">Off until you pick an app. It gets the place\'s name, its weather and its forecast, but not its coordinates, each time SkyCtrl fetches the weather. While SkyCtrl is closed that only happens with \"Run in the background\" on. A launcher asks by itself and gets the weather SkyCtrl last fetched.</string>
+    <string name="kvaesitso_sub">Can read the weather of the place your notifications are about. Then turn SkyCtrl on in the launcher\'s settings, under Plugins, and pick it as its weather provider</string>
+    <string name="kvaesitso_description">The weather of your place in SkyCtrl</string>
+    <string name="kvaesitso_no_place">No place added yet</string>
 </resources>

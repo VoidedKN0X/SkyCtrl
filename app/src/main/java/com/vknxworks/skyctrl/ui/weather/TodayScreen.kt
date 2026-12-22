@@ -137,7 +137,7 @@ private fun Hero(v: WeatherView) {
     val c = v.forecast.current
     val u = v.units
     val cond = stringResource(Fmt.cond(c.cond))
-    val clock by rememberSkyClock(c.cond, v.settings.animations)
+    val clock = rememberSkyClock(c.cond, v.settings.animations, v.motion)
     Box(
         Modifier
             .fillMaxWidth()
@@ -146,7 +146,7 @@ private fun Hero(v: WeatherView) {
             .semantics(mergeDescendants = true) { contentDescription = "${Units.temp(u, c.temp)} $cond" },
     ) {
         // The sky moves many times a second: the tab bar, which blurs what is behind it, must not blur again each time.
-        Canvas(Modifier.matchParentSize().islandTicking()) { with(Sky) { paintSky(c.cond, c.day, clock.toDouble()) } }
+        Canvas(Modifier.matchParentSize().islandTicking()) { with(Sky) { paintSky(c.cond, c.day, clock.seconds.toDouble(), clock.lively) } }
         Column(Modifier.fillMaxWidth().height(236.dp).padding(start = 22.dp, end = 18.dp, top = 18.dp, bottom = 18.dp)) {
             Row {
                 Column(Modifier.weight(1f)) {
@@ -155,7 +155,7 @@ private fun Hero(v: WeatherView) {
                 }
                 val hasSun = c.day && c.cond in listOf(com.vknxworks.skyctrl.data.weather.Cond.Clear, com.vknxworks.skyctrl.data.weather.Cond.MostlyClear, com.vknxworks.skyctrl.data.weather.Cond.PartlyCloudy, com.vknxworks.skyctrl.data.weather.Cond.Showers, com.vknxworks.skyctrl.data.weather.Cond.SnowShowers)
                 Canvas(Modifier.size(104.dp).islandTicking()) {
-                    val spin = if (hasSun && v.settings.animations) clock * 0.1f else 0f
+                    val spin = if (hasSun && v.settings.animations) clock.seconds * 0.1f else 0f
                     with(Sky) { art(c.cond, c.day, 0f, 0f, size.minDimension, onLight = false, spin = spin) }
                 }
             }

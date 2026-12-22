@@ -4,6 +4,14 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.3.0 (2026-12-22)
+
+### Added
+- **SkyCtrl's weather in the Kvaesitso launcher.** Switch Kvaesitso on in Settings > Share weather, then turn on the SkyCtrl plugin in Kvaesitso's own settings and set it as the weather provider. The launcher gets the weather SkyCtrl last fetched for your place, without its coordinates. It's off until you switch it on, and only that launcher gets an answer.
+
+### Changed
+- **The moving sky uses much less battery.** It moves when you open Today or touch the page, comes to rest after a few seconds, and stands still while you scroll. Scrolling through Today is a little smoother too.
+
 ## v0.2.0 (2026-12-22)
 
 ### Added

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Masks
@@ -69,6 +70,8 @@ import com.vknxworks.skyctrl.ui.places.rememberLocationSwitch
 import com.vknxworks.skyctrl.ui.theme.PulseAccent
 import com.vknxworks.skyctrl.data.share.ShareApp
 import com.vknxworks.skyctrl.data.share.WeatherShare
+import com.vknxworks.skyctrl.data.share.KvaesitsoShare
+import com.vknxworks.skyctrl.data.share.Launcher
 import com.vknxworks.skyctrl.ui.weather.Fmt
 import com.vknxworks.skyctrl.ui.weather.refreshSelected
 import kotlinx.coroutines.launch
@@ -259,16 +262,25 @@ private fun ShareGroup(settings: AppSettings) {
     val context = LocalContext.current
     val c = context.container
     var apps by remember { mutableStateOf(emptyList<ShareApp>()) }
+    var launchers by remember { mutableStateOf(emptyList<Launcher>()) }
     // Looked up again when the screen comes back: one may have been installed or removed meanwhile.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         apps = WeatherShare.apps(context)
+        launchers = KvaesitsoShare.launchers(context)
         onPauseOrDispose { }
     }
     Group(stringResource(R.string.share_weather), footer = stringResource(R.string.share_weather_footer)) {
-        if (apps.isEmpty()) GroupRow(stringResource(R.string.share_weather_none), stringResource(R.string.share_weather_none_sub), Icons.Outlined.Watch)
+        if (apps.isEmpty() && launchers.isEmpty()) GroupRow(stringResource(R.string.share_weather_none), stringResource(R.string.share_weather_none_sub), Icons.Outlined.Watch)
         for (app in apps) {
             GroupSwitch(app.label, stringResource(R.string.share_weather_app_sub), app.pkg in settings.shareWith, Icons.Outlined.Watch) { on ->
                 c.appScope.launch { c.settings.update { it.copy(shareWith = if (on) it.shareWith + app.pkg else it.shareWith - app.pkg) } }
+            }
+        }
+        for (l in launchers) {
+            GroupSwitch(l.label, stringResource(R.string.kvaesitso_sub), l.approval in settings.kvaesitso, Icons.Outlined.Home) { on ->
+                // Also drops an older approval of the same package (the launcher was installed again from elsewhere).
+                val rest = { s: Set<String> -> s.filterNot { it.substringBefore('/') == l.approval.substringBefore('/') }.toSet() }
+                c.appScope.launch { c.settings.update { it.copy(kvaesitso = if (on) rest(it.kvaesitso) + l.approval else rest(it.kvaesitso)) } }
             }
         }
     }

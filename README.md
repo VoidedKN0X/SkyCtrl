@@ -33,9 +33,9 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 - **Units:** °C or °F; km/h, m/s, mph, knots or Beaufort; mm or inches; hPa, inHg or mmHg; km or miles; 24 or 12 hours (or like the phone)
 - **Offline:** the last forecast of each place is kept (encrypted) and shown without a connection, marked "Offline" with when it was updated
 - **Notifications** (all off until you turn them on), with **Run in the background**: new weather warnings (from yellow, orange or red up), "rain soon" when rain is about to start in the next 2 hours, one quiet **current weather** notification that stays up to date and shows on the lock screen, and a **morning forecast** at the time you choose. Android's job scheduler runs the check every 30 minutes to 12 hours, only with a connection, batched with other apps' work, so it costs very little battery
-- **Animated backgrounds:** a light moving sky per condition (clouds, rain, snow, fog, stars, the sun's glow, lightning), only while it's on screen; can be turned off
+- **Animated backgrounds:** a light moving sky per condition (clouds, rain, snow, fog, stars, the sun's glow, lightning), only while it's on screen, resting a few seconds after your last touch; can be turned off
 - **Two home-screen widgets**, both resizable: **Weather** (temperature, condition, high and low, and the coming hours when you make it taller) and **Weather and clock** (the time, the date and the weather). A tap on the weather opens SkyCtrl; a tap on the time opens ClockCtrl or your phone's own clock app. See [what they cost](#the-widgets)
-- **Share weather** with a watch or launcher (off until you pick an app): in Gadgetbridge's format, so [Gadgetbridge](https://gadgetbridge.org) can show SkyCtrl's weather on your watch
+- **Share weather** (off until you pick an app): with your watch through [Gadgetbridge](https://gadgetbridge.org), and with the [Kvaesitso](https://kvaesitso.mm20.de) launcher as its weather provider
 - **App shortcuts** (long-press the icon): Places, Add a place, 16-day forecast
 - **Backup and restore** of your places and settings as a file, in the same format as SkyCtrl for Linux (never the PIN, the app lock or where you are; privacy settings only get stricter)
 - **App lock** with its own PIN and optional fingerprint unlock, and **Hide in screenshots** / **Hide in recent apps** (both off until you turn them on)
@@ -118,7 +118,13 @@ Settings and About are behind your profile picture at the top right of every tab
 
 SkyCtrl can hand its weather to other apps on your phone that take it the way [Gadgetbridge](https://gadgetbridge.org) does. **Settings > Share weather** lists the ones you have installed, each with its own switch, all off to begin with. A picked app gets the place's name, its weather now, the coming hours and days, the air quality, and the times of sun and moon, but not the coordinates. It's sent each time SkyCtrl fetches the weather, straight to that app and to no other; nothing extra is fetched for it.
 
-The Kvaesitso launcher understands the same message, but only offers it as a weather source while Breezy Weather is installed.
+**Kvaesitso.** SkyCtrl is a weather provider plugin for the [Kvaesitso](https://kvaesitso.mm20.de) launcher:
+
+1. In SkyCtrl, open **Settings > Share weather** and switch on Kvaesitso.
+2. In Kvaesitso, open **Settings > Plugins > SkyCtrl**, switch on **Enable plugin** and tap **Set as weather provider**.
+3. If its weather widget still asks for a location, tap **Set location** there, type anything and pick the place SkyCtrl offers. The launcher doesn't need location access for this.
+
+The launcher asks SkyCtrl now and then and gets the weather SkyCtrl last fetched for the same place, for the next seven days, by the hour. SkyCtrl fetches nothing for it and runs nothing in the background for it, so turn on **Run in the background** to keep it fresh while you don't open the app. Until you switch it on, no app can see this part of SkyCtrl; after that only the launcher you picked gets an answer, recognised by its signing certificate. It gets no coordinates.
 
 ## App lock
 

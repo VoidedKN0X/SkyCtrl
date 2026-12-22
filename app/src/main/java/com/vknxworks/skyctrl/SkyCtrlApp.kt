@@ -10,6 +10,9 @@ class SkyCtrlApp : Application() {
     lateinit var container: AppContainer
         private set
 
+    /** False for the short moment in which a provider can already be asked something and [container] isn't there yet. */
+    val started: Boolean get() = ::container.isInitialized
+
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)

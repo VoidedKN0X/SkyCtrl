@@ -25,6 +25,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import com.vknxworks.skyctrl.data.share.KvaesitsoShare
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -125,6 +127,11 @@ class AppContainer(val context: Context) {
                 Triple(place, f, s)
             }.distinctUntilChanged { a, b -> a?.second?.fetched == b?.second?.fetched && a?.first == b?.first && a?.third == b?.third }
                 .collect { t -> if (t != null) Notifier(context).current(t.first, t.second, t.third) }
+        }
+        // The weather source for Kvaesitso exists only while it is switched on.
+        appScope.launch {
+            settings.loaded.first { it }
+            settings.settings.map { it.kvaesitso }.distinctUntilChanged().collect { on -> runCatching { KvaesitsoShare.apply(context, on) } }
         }
         // The widgets and the apps you share the weather with follow what the app itself fetches and shows.
         appScope.launch {

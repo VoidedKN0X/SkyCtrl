@@ -3,10 +3,12 @@ package com.vknxworks.skyctrl.ui.weather
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -15,8 +17,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -25,7 +29,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.vknxworks.skyctrl.data.weather.Cond
 import com.vknxworks.skyctrl.ui.theme.LocalCtrlColors
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -35,22 +41,29 @@ import kotlin.math.sin
  * Weather drawn in code (no image files), as in SkyCtrl for Linux's sky.rs: the condition art (sun, moon, clouds,
  * rain, snow, lightning) in any size, the moon in its phase, and the animated sky behind the current weather. The
  * animation runs (20 frames a second for rain and snow, 10 for the rest) only while it's on screen and the app is in
- * front; with "Animated backgrounds" off it's one still picture.
+ * front, and rests after some seconds without a touch ([SkyMotion]); with "Animated backgrounds" off it's one still picture.
  */
 object Sky {
     private fun hex(h: Long) = Color(0xFF000000 or h)
     private fun frac(x: Double) = x - floor(x)
 
+    /** The clouds' outlines by width, around (0, 0): a cloud that drifts is moved, not built and rasterised again. */
+    private val outlines = object : LinkedHashMap<Float, Path>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Float, Path>?) = size > 32
+    }
+
     /** A puffy cloud with its middle at (cx, cy), [w] wide: one shape, so a see-through cloud is evenly see-through. */
     fun DrawScope.cloud(cx: Float, cy: Float, w: Float, c: Color, a: Float = 1f) {
-        val r = w / 4f
-        val p = Path().apply {
-            addOval(Rect(Offset(cx - r * 1.1f, cy + r * 0.25f), r * 0.85f))
-            addOval(Rect(Offset(cx - r * 0.1f, cy - r * 0.35f), r * 1.15f))
-            addOval(Rect(Offset(cx + r * 1.15f, cy + r * 0.2f), r * 0.9f))
-            addRect(Rect(cx - r * 1.1f, cy + r * 0.1f, cx - r * 1.1f + r * 2.25f, cy + r * 1.1f))
+        val p = outlines.getOrPut(w) {
+            val r = w / 4f
+            Path().apply {
+                addOval(Rect(Offset(-r * 1.1f, r * 0.25f), r * 0.85f))
+                addOval(Rect(Offset(-r * 0.1f, -r * 0.35f), r * 1.15f))
+                addOval(Rect(Offset(r * 1.15f, r * 0.2f), r * 0.9f))
+                addRect(Rect(-r * 1.1f, r * 0.1f, -r * 1.1f + r * 2.25f, r * 1.1f))
+            }
         }
-        drawPath(p, c, alpha = a)
+        translate(cx, cy) { drawPath(p, c, alpha = a) }
     }
 
     private fun DrawScope.sun(cx: Float, cy: Float, r: Float, spin: Float) {
@@ -226,7 +239,7 @@ object Sky {
     private fun cloudWidth(i: Int) = 120.0 + 70.0 * frac(i * 0.29)
 
     /** The animated sky: a gradient for the weather, drifting clouds, rain or snow, stars, the sun's glow, lightning. */
-    fun DrawScope.paintSky(cond: Cond, day: Boolean, t: Double) {
+    fun DrawScope.paintSky(cond: Cond, day: Boolean, t: Double, lightning: Boolean) {
         val w = size.width.toDouble()
         val h = size.height.toDouble()
         val dp = density
@@ -274,12 +287,16 @@ object Sky {
                 else -> 28
             }
             val drop = Color(0.75f, 0.85f, 1f)
+            // All drops in one go: cheaper than a call for each.
+            val ends = ArrayList<Offset>(2 * n)
             for (i in 0 until n) {
                 val fi = i.toDouble()
                 val x = frac(fi * 0.618034) * (w + 40 * dp) - 20 * dp
                 val y = frac(fi * 0.271 + t * (0.9 + frac(fi * 0.37) * 0.5)) * (h + 30 * dp) - 15 * dp
-                drawLine(drop, Offset((x + 3 * dp).toFloat(), y.toFloat()), Offset(x.toFloat(), (y + 12 * dp).toFloat()), 1.4f * dp, StrokeCap.Round, alpha = 0.45f)
+                ends += Offset((x + 3 * dp).toFloat(), y.toFloat())
+                ends += Offset(x.toFloat(), (y + 12 * dp).toFloat())
             }
+            drawPoints(ends, PointMode.Lines, drop, 1.4f * dp, StrokeCap.Round, alpha = 0.45f)
         }
         if (cond.isSnowy) {
             val n = if (cond == Cond.HeavySnow) 60 else 40
@@ -291,34 +308,81 @@ object Sky {
             }
         }
         // Lightning: a short flash every few seconds.
-        if (cond == Cond.Thunder || cond == Cond.Hail) {
+        if (lightning && (cond == Cond.Thunder || cond == Cond.Hail)) {
             val p = frac(t / 6.5)
             if (p < 0.04 || (p >= 0.07 && p < 0.09)) drawRect(Color.White, alpha = 0.28f)
         }
     }
 }
 
-/** The sky's clock: seconds since it started, moving only while the app is in front (and [animate] is on). */
+/**
+ * When the sky moves. Every step of it makes the phone draw the whole window again, so it moves while you're looking
+ * for it (a few seconds after the page opens or you touch it), slows down to a stop, and then costs nothing. While the
+ * page scrolls it stands still: a scroll needs the time, and nobody sees a cloud drift then.
+ */
+class SkyMotion(internal val scrolling: () -> Boolean = { false }) {
+    internal val touches = Channel<Unit>(Channel.CONFLATED)
+    fun touched() { touches.trySend(Unit) }
+
+    companion object {
+        const val MOVE_MS = 8_000L
+        const val SLOW_MS = 2_000L
+        private const val START_MS = 600L
+
+        /** How fast it goes, 0 to 1, [since] ms after it started with [left] ms to go: a soft start and a soft stop. */
+        fun speed(since: Long, left: Long): Float =
+            minOf(since.toFloat() / START_MS, left.toFloat() / SLOW_MS, 1f).coerceAtLeast(0f)
+    }
+}
+
+/** The sky's time: [seconds] it has moved, and whether it moves at full speed ([lively]: only then there is lightning). */
+class SkyClock {
+    var seconds by mutableFloatStateOf(0f)
+        internal set
+    var lively by mutableStateOf(false)
+        internal set
+}
+
+/** Moves only while the app is in front, [animate] is on and [motion] says so. */
 @Composable
-fun rememberSkyClock(cond: Cond, animate: Boolean): State<Float> {
-    val t = remember { mutableFloatStateOf(0f) }
+fun rememberSkyClock(cond: Cond, animate: Boolean, motion: SkyMotion): SkyClock {
+    val clock = remember { SkyClock() }
     val lifecycle = LocalLifecycleOwner.current
     if (animate) {
-        LaunchedEffect(cond) {
+        LaunchedEffect(cond, motion) {
             // Rain, snow and lightning move fast and get 20 frames a second; the rest look the same at 10.
-            val fast = cond.isWet || cond.isSnowy || cond == Cond.Thunder || cond == Cond.Hail
+            val step = if (cond.isWet || cond.isSnowy || cond == Cond.Thunder || cond == Cond.Hail) 50L else 100L
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                var last = System.nanoTime()
-                while (true) {
-                    delay(if (fast) 50 else 100)
-                    val now = System.nanoTime()
-                    t.floatValue += (now - last) / 1e9f
-                    last = now
+                fun ms() = System.nanoTime() / 1_000_000
+                try {
+                    while (true) {
+                        // One spell of movement, longer when you touch the page meanwhile.
+                        val start = ms()
+                        var end = start + SkyMotion.MOVE_MS
+                        var last = start
+                        while (!motion.scrolling()) {
+                            delay(step)
+                            val now = ms()
+                            if (motion.touches.tryReceive().isSuccess) end = now + SkyMotion.MOVE_MS
+                            if (now >= end) break
+                            val speed = SkyMotion.speed(now - start, end - now)
+                            clock.lively = speed == 1f
+                            clock.seconds += (now - last) / 1000f * speed
+                            last = now
+                        }
+                        clock.lively = false
+                        // At rest until a touch or a scroll; then on again, once the page stands still.
+                        if (!motion.scrolling()) motion.touches.receive()
+                        snapshotFlow { motion.scrolling() }.first { !it }
+                        while (motion.touches.tryReceive().isSuccess) Unit
+                    }
+                } finally {
+                    clock.lively = false
                 }
             }
         }
     }
-    return t
+    return clock
 }
 
 /** A small drawn weather icon, for cards and lists (on the card's tone). */

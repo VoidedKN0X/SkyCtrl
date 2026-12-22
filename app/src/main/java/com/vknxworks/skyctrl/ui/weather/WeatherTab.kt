@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -57,6 +59,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.skyctrl.R
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import com.vknxworks.skyctrl.background.DebugHooks
 import com.vknxworks.skyctrl.container
 import com.vknxworks.skyctrl.data.places.Place
@@ -94,6 +98,8 @@ class WeatherView(
     val units: UnitPrefs,
     val zone: Zone,
     val now: Long,
+    /** When the sky behind the current weather moves. */
+    val motion: SkyMotion = SkyMotion(),
 ) {
     /** Active warnings, worst first (with the made-up one of debug test runs). */
     val alerts: List<Alert> = (if (DebugHooks.fakeAlert) listOf(DebugHooks.alert()) else emptyList()) + forecast.activeAlerts(now)
@@ -126,6 +132,7 @@ fun refreshSelected(context: android.content.Context, force: Boolean) {
  * updated or why it couldn't be), then [body] for the place on screen, or what to do when there's nothing to show.
  * Tapping the tab ([tab]) while it shows goes back to the top.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WeatherTab(tab: Any, body: LazyListScope.(WeatherView) -> Unit) {
     val context = LocalContext.current
@@ -134,8 +141,10 @@ fun WeatherTab(tab: Any, body: LazyListScope.(WeatherView) -> Unit) {
     val places by c.places.places.collectAsStateWithLifecycle()
     val states by c.weather.states.collectAsStateWithLifecycle()
     val now = rememberNow()
-    val list = rememberLazyListState()
+    // The cards just off the screen stay built: Today's are heavy, and building one in the middle of a scroll drops frames.
+    val list = rememberLazyListState(LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f))
     ScrollToTopOnReselect(tab, list)
+    val motion = remember(list) { SkyMotion { list.isScrollInProgress } }
     val place = places.selectedPlace()
     val state = place?.let { states[it.id] } ?: PlaceState()
     LaunchedEffect(place?.id) { place?.let { c.weather.ensureLoaded(it.id) } }
@@ -157,8 +166,13 @@ fun WeatherTab(tab: Any, body: LazyListScope.(WeatherView) -> Unit) {
             )
             fc == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }
             else -> {
-                val view = WeatherView(place, fc, settings, Fmt.units(context, settings), c.weather.zone(place), now)
-                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 8.dp)) {
+                val view = WeatherView(place, fc, settings, Fmt.units(context, settings), c.weather.zone(place), now, motion)
+                LazyColumn(
+                    Modifier.fillMaxSize().pointerInput(motion) {
+                        awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); motion.touched() } }
+                    },
+                    state = list, contentPadding = PaddingValues(bottom = 8.dp),
+                ) {
                     body(view)
                     item { Spacer(Modifier.bottomClearance()) }
                 }
