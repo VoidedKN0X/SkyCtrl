@@ -16,7 +16,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 <img src=".github/assets/screenshots/1-today.png" width="200" alt="Today">
 <img src=".github/assets/screenshots/2-hourly.png" width="200" alt="Hourly">
 <img src=".github/assets/screenshots/3-daily.png" width="200" alt="Daily">
-<img src=".github/assets/screenshots/4-details.png" width="200" alt="Details">
+<img src=".github/assets/screenshots/4-today-light.png" width="200" alt="Today light">
 </p>
 
 ## Features
