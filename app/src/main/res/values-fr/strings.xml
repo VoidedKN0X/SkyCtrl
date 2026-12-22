@@ -347,7 +347,7 @@
     <string name="notifications">Notifications</string>
     <string name="notifications_footer">Android lance la vérification quand elle est due et que le téléphone a une connexion, avec le travail des autres apps pendant que le téléphone dort : elle consomme très peu de batterie et peut arriver un peu plus tard. La notification de la météo actuelle s\'affiche aussi sur l\'écran de verrouillage.</string>
     <string name="run_in_background">Fonctionner en arrière-plan</string>
-    <string name="run_in_background_sub">Vérifie la météo de temps en temps quand SkyCtrl est fermée. Désactivé : aucune notification tant qu\'elle est fermée.</string>
+    <string name="run_in_background_sub">Vérifie la météo de temps en temps quand SkyCtrl est fermée. Désactivé : aucune notification et pas de mise à jour des widgets tant qu\'elle est fermée.</string>
     <string name="notifications_off_phone">Les notifications sont désactivées pour SkyCtrl. Activez-les dans les réglages d\'Android pour les recevoir.</string>
     <string name="how_often">Fréquence</string>
     <string name="every_n_minutes">Toutes les %1$d minutes</string>
@@ -382,4 +382,22 @@
     <string name="src_met">Prévisions si vous le choisissez comme source. CC BY 4.0</string>
     <string name="src_meteoalarm">Avertissements officiels des services météo européens, ceux de l\'IRM pour la Belgique</string>
     <string name="src_gisco">La région d\'un lieu, pour les avertissements</string>
+
+    <!-- Home-screen widgets and "Share weather". -->
+    <string name="widget_weather_name">Météo</string>
+    <string name="widget_weather_desc">La météo de votre premier lieu, avec les prochaines heures si vous agrandissez le widget</string>
+    <string name="widget_clock_name">Météo et horloge</string>
+    <string name="widget_clock_desc">L\'heure, la date et la météo</string>
+    <string name="widget_no_place">Ajoutez un lieu dans SkyCtrl</string>
+    <string name="widget_no_forecast">Pas encore de prévisions</string>
+    <string name="widget_hidden">Masqué</string>
+    <string name="widget_refresh">Actualiser</string>
+    <string name="widget_as_of">Relevé : %1$s</string>
+    <string name="hide_in_widgets">Masquer dans les widgets</string>
+    <string name="hide_in_widgets_sub">Les widgets de l\'écran d\'accueil n\'affichent ni lieu ni météo ; l\'horloge reste</string>
+    <string name="share_weather">Partager la météo</string>
+    <string name="share_weather_app_sub">Reçoit la météo du lieu concerné par vos notifications</string>
+    <string name="share_weather_none">Aucune application avec qui partager</string>
+    <string name="share_weather_none_sub">Gadgetbridge (pour les montres) et les autres applications qui acceptent la météo de la même façon apparaissent ici une fois installées.</string>
+    <string name="share_weather_footer">Désactivé tant que vous ne choisissez pas d\'application. Elle reçoit le nom du lieu, sa météo et ses prévisions, mais pas ses coordonnées, chaque fois que SkyCtrl récupère la météo. Quand SkyCtrl est fermée, cela n\'arrive qu\'avec « Fonctionner en arrière-plan » activé.</string>
 </resources>

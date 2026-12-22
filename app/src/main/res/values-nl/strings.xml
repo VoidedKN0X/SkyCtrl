@@ -343,7 +343,7 @@
     <string name="notifications">Meldingen</string>
     <string name="notifications_footer">Android voert de controle uit wanneer die aan de beurt is en de telefoon verbinding heeft, samen met het werk van andere apps terwijl de telefoon slaapt. Zo kost het heel weinig batterij en kan het wat later komen. De melding met het weer van nu staat ook op het vergrendelscherm.</string>
     <string name="run_in_background">Op de achtergrond draaien</string>
-    <string name="run_in_background_sub">Controleert af en toe het weer terwijl SkyCtrl gesloten is. Uit: geen meldingen zolang de app gesloten is.</string>
+    <string name="run_in_background_sub">Controleert af en toe het weer terwijl SkyCtrl gesloten is. Uit: geen meldingen en geen verse widgets zolang de app gesloten is.</string>
     <string name="notifications_off_phone">Meldingen staan uit voor SkyCtrl. Zet ze aan in de instellingen van Android om ze te krijgen.</string>
     <string name="how_often">Hoe vaak</string>
     <string name="every_n_minutes">Om de %1$d minuten</string>
@@ -378,4 +378,22 @@
     <string name="src_met">Verwachtingen als je het als bron kiest. CC BY 4.0</string>
     <string name="src_meteoalarm">Officiële waarschuwingen van de Europese weerdiensten, voor België die van het KMI</string>
     <string name="src_gisco">In welke regio een plaats ligt, voor de waarschuwingen</string>
+
+    <!-- Home-screen widgets and "Share weather". -->
+    <string name="widget_weather_name">Weer</string>
+    <string name="widget_weather_desc">Het weer op je eerste plaats, met de komende uren als je de widget hoger maakt</string>
+    <string name="widget_clock_name">Weer en klok</string>
+    <string name="widget_clock_desc">De tijd, de datum en het weer</string>
+    <string name="widget_no_place">Voeg een plaats toe in SkyCtrl</string>
+    <string name="widget_no_forecast">Nog geen verwachting</string>
+    <string name="widget_hidden">Verborgen</string>
+    <string name="widget_refresh">Vernieuwen</string>
+    <string name="widget_as_of">Van %1$s</string>
+    <string name="hide_in_widgets">Verbergen in widgets</string>
+    <string name="hide_in_widgets_sub">De widgets op het startscherm tonen geen plaats en geen weer; de klok blijft</string>
+    <string name="share_weather">Weer delen</string>
+    <string name="share_weather_app_sub">Krijgt het weer van de plaats waar je meldingen over gaan</string>
+    <string name="share_weather_none">Geen app om mee te delen</string>
+    <string name="share_weather_none_sub">Gadgetbridge (voor horloges) en andere apps die het weer op dezelfde manier aannemen, verschijnen hier zodra ze geïnstalleerd zijn.</string>
+    <string name="share_weather_footer">Uit tot je een app kiest. Die krijgt de naam van de plaats, het weer en de verwachting, maar niet de coördinaten, telkens als SkyCtrl het weer ophaalt. Terwijl SkyCtrl gesloten is, gebeurt dat alleen als \"Op de achtergrond draaien\" aanstaat.</string>
 </resources>

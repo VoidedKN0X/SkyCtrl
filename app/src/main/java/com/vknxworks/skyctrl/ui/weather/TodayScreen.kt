@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vknxworks.skyctrl.R
+import com.vknxworks.skyctrl.ui.nav.TodayRoute
 import com.vknxworks.skyctrl.data.weather.Air
 import com.vknxworks.skyctrl.data.weather.Alert
 import com.vknxworks.skyctrl.data.weather.Astro
@@ -63,6 +64,7 @@ import com.vknxworks.skyctrl.ui.nav.AlertsRoute
 import com.vknxworks.skyctrl.ui.nav.DayRoute
 import com.vknxworks.skyctrl.ui.nav.LocalNavigator
 import com.vknxworks.skyctrl.ui.nav.LocalTabs
+import com.vknxworks.skyctrl.ui.theme.islandTicking
 import com.vknxworks.skyctrl.ui.theme.CtrlColors
 import com.vknxworks.skyctrl.ui.theme.Gutter
 
@@ -72,7 +74,7 @@ import com.vknxworks.skyctrl.ui.theme.Gutter
  */
 @Composable
 fun TodayScreen() {
-    WeatherTab { v ->
+    WeatherTab(TodayRoute) { v ->
         val alerts = v.alerts
         alerts.take(2).forEach { a -> item { AlertBanner(a, v) } }
         if (alerts.size > 2) item {
@@ -143,7 +145,8 @@ private fun Hero(v: WeatherView) {
             .clip(RoundedCornerShape(30.dp))
             .semantics(mergeDescendants = true) { contentDescription = "${Units.temp(u, c.temp)} $cond" },
     ) {
-        Canvas(Modifier.matchParentSize()) { with(Sky) { paintSky(c.cond, c.day, clock.toDouble()) } }
+        // The sky moves many times a second: the tab bar, which blurs what is behind it, must not blur again each time.
+        Canvas(Modifier.matchParentSize().islandTicking()) { with(Sky) { paintSky(c.cond, c.day, clock.toDouble()) } }
         Column(Modifier.fillMaxWidth().height(236.dp).padding(start = 22.dp, end = 18.dp, top = 18.dp, bottom = 18.dp)) {
             Row {
                 Column(Modifier.weight(1f)) {
@@ -151,7 +154,7 @@ private fun Hero(v: WeatherView) {
                     Text(cond, color = Color.White, style = MaterialTheme.typography.titleLarge)
                 }
                 val hasSun = c.day && c.cond in listOf(com.vknxworks.skyctrl.data.weather.Cond.Clear, com.vknxworks.skyctrl.data.weather.Cond.MostlyClear, com.vknxworks.skyctrl.data.weather.Cond.PartlyCloudy, com.vknxworks.skyctrl.data.weather.Cond.Showers, com.vknxworks.skyctrl.data.weather.Cond.SnowShowers)
-                Canvas(Modifier.size(104.dp)) {
+                Canvas(Modifier.size(104.dp).islandTicking()) {
                     val spin = if (hasSun && v.settings.animations) clock * 0.1f else 0f
                     with(Sky) { art(c.cond, c.day, 0f, 0f, size.minDimension, onLight = false, spin = spin) }
                 }

@@ -14,6 +14,7 @@ import com.vknxworks.skyctrl.data.places.Place
 import com.vknxworks.skyctrl.data.weather.Alert
 import com.vknxworks.skyctrl.data.weather.Zone
 import com.vknxworks.skyctrl.data.weather.nowSeconds
+import com.vknxworks.skyctrl.widget.SkyWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -78,7 +79,8 @@ object BackgroundCheck {
             val now0 = nowSeconds()
             var st = c.notifyState()
             val place = place(c)
-            if (place == null || (!p.anyNotifications && !test)) {
+            // Something has to want the weather: a notification, a widget on the home screen, or an app it is shared with.
+            if (place == null || (!p.anyNotifications && !test && p.shareWith.isEmpty() && !SkyWidgets.placed(context))) {
                 c.saveNotifyState(st.copy(lastCheck = now0))
                 return
             }
@@ -89,6 +91,7 @@ object BackgroundCheck {
                 c.saveNotifyState(st)
                 return
             }
+            c.freshWeather()
             if (DebugHooks.fakeAlert) fc = fc.copy(alerts = listOf(DebugHooks.alert()) + fc.alerts)
             val now = nowSeconds()
             val zone = c.weather.zone(place)

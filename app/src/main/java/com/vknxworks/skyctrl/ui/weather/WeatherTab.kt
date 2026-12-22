@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -78,6 +79,7 @@ import com.vknxworks.skyctrl.ui.components.SectionLabel
 import com.vknxworks.skyctrl.ui.components.bottomClearance
 import com.vknxworks.skyctrl.ui.nav.LocalNavigator
 import com.vknxworks.skyctrl.ui.nav.LocalTabs
+import com.vknxworks.skyctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.skyctrl.ui.nav.SearchRoute
 import com.vknxworks.skyctrl.ui.theme.CtrlColors
 import com.vknxworks.skyctrl.ui.theme.CtrlType
@@ -122,15 +124,18 @@ fun refreshSelected(context: android.content.Context, force: Boolean) {
 /**
  * A weather tab: the header (wordmark, refresh and profile; the place's name, tap to switch, with when it was
  * updated or why it couldn't be), then [body] for the place on screen, or what to do when there's nothing to show.
+ * Tapping the tab ([tab]) while it shows goes back to the top.
  */
 @Composable
-fun WeatherTab(body: LazyListScope.(WeatherView) -> Unit) {
+fun WeatherTab(tab: Any, body: LazyListScope.(WeatherView) -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val places by c.places.places.collectAsStateWithLifecycle()
     val states by c.weather.states.collectAsStateWithLifecycle()
     val now = rememberNow()
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(tab, list)
     val place = places.selectedPlace()
     val state = place?.let { states[it.id] } ?: PlaceState()
     LaunchedEffect(place?.id) { place?.let { c.weather.ensureLoaded(it.id) } }
@@ -153,7 +158,7 @@ fun WeatherTab(body: LazyListScope.(WeatherView) -> Unit) {
             fc == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }
             else -> {
                 val view = WeatherView(place, fc, settings, Fmt.units(context, settings), c.weather.zone(place), now)
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 8.dp)) {
                     body(view)
                     item { Spacer(Modifier.bottomClearance()) }
                 }

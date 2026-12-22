@@ -347,7 +347,7 @@
     <string name="notifications">Benachrichtigungen</string>
     <string name="notifications_footer">Android führt die Prüfung aus, wenn sie fällig ist und das Handy Verbindung hat, zusammen mit der Arbeit anderer Apps, während das Handy schläft. So braucht sie kaum Akku und kann etwas später kommen. Die Benachrichtigung mit dem aktuellen Wetter erscheint auch auf dem Sperrbildschirm.</string>
     <string name="run_in_background">Im Hintergrund ausführen</string>
-    <string name="run_in_background_sub">Prüft ab und zu das Wetter, während SkyCtrl geschlossen ist. Aus: keine Benachrichtigungen, solange die App geschlossen ist.</string>
+    <string name="run_in_background_sub">Prüft ab und zu das Wetter, während SkyCtrl geschlossen ist. Aus: keine Benachrichtigungen und keine frischen Widgets, solange die App geschlossen ist.</string>
     <string name="notifications_off_phone">Benachrichtigungen sind für SkyCtrl aus. Schalte sie in den Android-Einstellungen ein, um sie zu bekommen.</string>
     <string name="how_often">Wie oft</string>
     <string name="every_n_minutes">Alle %1$d Minuten</string>
@@ -382,4 +382,22 @@
     <string name="src_met">Vorhersagen, wenn du ihn als Quelle wählst. CC BY 4.0</string>
     <string name="src_meteoalarm">Amtliche Warnungen der europäischen Wetterdienste, für Belgien die des KMI/IRM</string>
     <string name="src_gisco">In welcher Region ein Ort liegt, für die Warnungen</string>
+
+    <!-- Home-screen widgets and "Share weather". -->
+    <string name="widget_weather_name">Wetter</string>
+    <string name="widget_weather_desc">Das Wetter an deinem ersten Ort, mit den nächsten Stunden, wenn du das Widget höher machst</string>
+    <string name="widget_clock_name">Wetter und Uhr</string>
+    <string name="widget_clock_desc">Uhrzeit, Datum und Wetter</string>
+    <string name="widget_no_place">Füge in SkyCtrl einen Ort hinzu</string>
+    <string name="widget_no_forecast">Noch keine Vorhersage</string>
+    <string name="widget_hidden">Ausgeblendet</string>
+    <string name="widget_refresh">Aktualisieren</string>
+    <string name="widget_as_of">Stand %1$s</string>
+    <string name="hide_in_widgets">In Widgets ausblenden</string>
+    <string name="hide_in_widgets_sub">Die Widgets auf dem Startbildschirm zeigen weder Ort noch Wetter; die Uhr bleibt</string>
+    <string name="share_weather">Wetter teilen</string>
+    <string name="share_weather_app_sub">Bekommt das Wetter des Ortes, um den es in deinen Benachrichtigungen geht</string>
+    <string name="share_weather_none">Keine App zum Teilen</string>
+    <string name="share_weather_none_sub">Gadgetbridge (für Uhren) und andere Apps, die Wetter auf dieselbe Weise annehmen, erscheinen hier, sobald sie installiert sind.</string>
+    <string name="share_weather_footer">Aus, bis du eine App auswählst. Sie bekommt den Namen des Ortes, sein Wetter und die Vorhersage, aber nicht die Koordinaten, jedes Mal wenn SkyCtrl das Wetter abruft. Während SkyCtrl geschlossen ist, geschieht das nur, wenn „Im Hintergrund ausführen“ an ist.</string>
 </resources>

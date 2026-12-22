@@ -34,6 +34,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 - **Offline:** the last forecast of each place is kept (encrypted) and shown without a connection, marked "Offline" with when it was updated
 - **Notifications** (all off until you turn them on), with **Run in the background**: new weather warnings (from yellow, orange or red up), "rain soon" when rain is about to start in the next 2 hours, one quiet **current weather** notification that stays up to date and shows on the lock screen, and a **morning forecast** at the time you choose. Android's job scheduler runs the check every 30 minutes to 12 hours, only with a connection, batched with other apps' work, so it costs very little battery
 - **Animated backgrounds:** a light moving sky per condition (clouds, rain, snow, fog, stars, the sun's glow, lightning), only while it's on screen; can be turned off
+- **Two home-screen widgets**, both resizable: **Weather** (temperature, condition, high and low, and the coming hours when you make it taller) and **Weather and clock** (the time, the date and the weather). A tap on the weather opens SkyCtrl; a tap on the time opens ClockCtrl or your phone's own clock app. See [what they cost](#the-widgets)
+- **Share weather** with a watch or launcher (off until you pick an app): in Gadgetbridge's format, so [Gadgetbridge](https://gadgetbridge.org) can show SkyCtrl's weather on your watch
 - **App shortcuts** (long-press the icon): Places, Add a place, 16-day forecast
 - **Backup and restore** of your places and settings as a file, in the same format as SkyCtrl for Linux (never the PIN, the app lock or where you are; privacy settings only get stricter)
 - **App lock** with its own PIN and optional fingerprint unlock, and **Hide in screenshots** / **Hide in recent apps** (both off until you turn them on)
@@ -100,8 +102,23 @@ See [Privacy](#privacy) for what happens to your data.
 - **Switch places:** tap the place's name at the top of Today, Hourly or Daily. The Places tab shows them all with their weather now; the ⋮ button renames, moves, removes a place or makes it the one notifications are about.
 - **Refresh:** forecasts refresh by themselves when they're older than 15 minutes; the refresh button at the top fetches one now.
 - **Notifications:** Settings > Notifications > **Run in the background**, then pick what you want. Android asks once whether SkyCtrl may send notifications.
+- **Widgets:** long-press an empty spot on your home screen, choose **Widgets** and look for SkyCtrl.
+- **Weather on your watch:** Settings > **Share weather**, then switch on Gadgetbridge.
 
 Settings and About are behind your profile picture at the top right of every tab.
+
+## The widgets
+
+- They show the place your notifications are about: the first in your list, or the one you picked in the Places tab.
+- **They never wake the phone by themselves.** They are drawn again when SkyCtrl fetches the weather: while you use the app, or in the background check when **Run in the background** is on (at the interval you choose there). The time and date are Android's own clock text, kept running by your launcher, so they cost SkyCtrl nothing.
+- With **Run in the background** off, a widget keeps what it showed when SkyCtrl last fetched the weather. The taller Weather widget always says from when that is, and its refresh sign fetches the weather right away.
+- **Settings > Privacy and security > Hide in widgets** leaves only the clock. The app lock doesn't hide the widgets, so use this switch if others shouldn't see your place.
+
+## Share weather
+
+SkyCtrl can hand its weather to other apps on your phone that take it the way [Gadgetbridge](https://gadgetbridge.org) does. **Settings > Share weather** lists the ones you have installed, each with its own switch, all off to begin with. A picked app gets the place's name, its weather now, the coming hours and days, the air quality, and the times of sun and moon, but not the coordinates. It's sent each time SkyCtrl fetches the weather, straight to that app and to no other; nothing extra is fetched for it.
+
+The Kvaesitso launcher understands the same message, but only offers it as a weather source while Breezy Weather is installed.
 
 ## App lock
 
@@ -113,7 +130,7 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 - **Wrong PINs:** after 5 tries you wait 30 seconds, doubling up to 15 minutes. Restarting the app or the phone, or changing the clock, doesn't skip the wait.
 - **Lock again:** as soon as you leave the app (the default), after 1, 5 or 15 minutes or 1 hour away, or only when the app restarts.
 - **Forgot your PIN?** It can't be recovered. The lock screen offers to remove your places and their saved forecasts (what the lock protects), reset the settings and turn the lock off. If your phone has a screen lock, it asks for that first.
-- While SkyCtrl is locked nothing is shown, but notifications still come: turn them off if they shouldn't show your places.
+- While SkyCtrl is locked nothing is shown, but notifications still come and the widgets keep showing the weather: turn the notifications off, or **Hide in widgets** on, if they shouldn't show your places.
 
 **Hide in screenshots** and **Hide in recent apps** (both off by default): the first keeps SkyCtrl out of screenshots and screen recordings, the second shows a blank card in the recent-apps view while screenshots still work. With the app lock on, the recent-apps view always shows a blank card.
 
@@ -124,6 +141,7 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 - **Who it talks to:** Open-Meteo (forecasts, the next 2 hours, air quality and pollen, place search), MET Norway (only when you pick it as the source), MeteoAlarm (warnings for European places) and the EU's GISCO service (once per place, to find which region it is in for the warnings). It sends them the coordinates of the place being refreshed, rounded to 4 decimals, and nothing about you. Like any website they see your IP address.
 - **Current location** is read only when that place is refreshed while you allowed it, rounded to about 100 m before it's kept or sent, and only sent to the services above.
 - Your places, the kept forecasts and the background check's notes are stored encrypted on the phone (AES-256-GCM, with a key protected by the phone's secure hardware). Settings are an ordinary file and hold nothing about where you are.
+- **Share weather** gives nothing to any app until you switch one on, and then only the weather and the place's name.
 - SkyCtrl is left out of Android's cloud backup and its phone-to-phone transfer, so nothing leaves the phone that way.
 - Links (a warning's web page, the sources and About links on the You page) open in your browser only when you tap them.
 
@@ -136,7 +154,6 @@ Found a security problem? Please don't open a public issue: [report it privately
 - **Current location in the background:** Android would need the "all the time" location permission for that, which SkyCtrl doesn't ask for. The background check uses the last spot found while the app was open.
 - **Exact notification times:** Android's job scheduler decides when the background check runs (only with a connection, batched while the phone sleeps), so a check or the morning forecast can come a few minutes late. SkyCtrl doesn't ask for exact alarms.
 - **Theme setting:** like every Ctrl app on Android, SkyCtrl follows the phone's dark theme setting; there's no separate System / Light / Dark / Pure black choice as on Linux. A backup from SkyCtrl for Linux keeps its theme for when it goes back there.
-- **No home-screen widget** in this first version; the current weather notification is the nearest thing, as on Linux.
 - **No precipitation radar map** (no free, key-less radar tile service that may be used this way) and **no forecast straight from the KMI/IRM**, which has no documented public forecast API.
 
 ## How SkyCtrl is made

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -81,6 +82,8 @@ import com.vknxworks.skyctrl.ui.components.TabTitle
 import com.vknxworks.skyctrl.ui.components.bottomClearance
 import com.vknxworks.skyctrl.ui.nav.LocalNavigator
 import com.vknxworks.skyctrl.ui.nav.LocalTabs
+import com.vknxworks.skyctrl.ui.nav.PlacesRoute
+import com.vknxworks.skyctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.skyctrl.ui.nav.SearchRoute
 import com.vknxworks.skyctrl.ui.theme.CtrlColors
 import com.vknxworks.skyctrl.ui.theme.Gutter
@@ -152,6 +155,8 @@ fun PlacesScreen() {
     val places by c.places.places.collectAsStateWithLifecycle()
     val states by c.weather.states.collectAsStateWithLifecycle()
     val setLocation = rememberLocationSwitch()
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(PlacesRoute, list)
     var menu by remember { mutableStateOf<Place?>(null) }
     var renaming by remember { mutableStateOf<Place?>(null) }
     var removing by remember { mutableStateOf<Place?>(null) }
@@ -163,7 +168,7 @@ fun PlacesScreen() {
         TabTitle(stringResource(R.string.places), Modifier.statusBarsPadding()) {
             CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.add_a_place), onClick = { nav.navigate(SearchRoute) })
         }
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = list) {
             item {
                 Group(footer = stringResource(R.string.location_footer_places)) {
                     GroupSwitch(stringResource(R.string.current_location), stringResource(R.string.current_location_sub), settings.useLocation, Icons.Outlined.NearMe) { on ->

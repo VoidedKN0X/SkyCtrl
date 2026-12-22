@@ -12,16 +12,19 @@ import com.vknxworks.skyctrl.data.places.Locator
 import com.vknxworks.skyctrl.data.places.Places
 import com.vknxworks.skyctrl.data.places.PlacesRepository
 import com.vknxworks.skyctrl.data.settings.AppSettings
+import com.vknxworks.skyctrl.data.share.WeatherShare
 import com.vknxworks.skyctrl.data.settings.SettingsRepository
 import com.vknxworks.skyctrl.data.weather.WeatherRepository
 import com.vknxworks.skyctrl.ui.lock.AppLock
 import com.vknxworks.skyctrl.ui.theme.PulseAccent
+import com.vknxworks.skyctrl.widget.SkyWidgets
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -104,6 +107,13 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
     }
 
+    /** Fresh weather, or something about how it's shown changed: the widgets follow, and the apps you share it with get it. */
+    suspend fun freshWeather() {
+        runCatching { SkyWidgets.update(context) }
+        val place = BackgroundCheck.place(this) ?: return
+        weather.state(place.id).forecast?.let { f -> runCatching { WeatherShare.send(context, place, f, settings.settings.value) } }
+    }
+
     init {
         AppLock.onLocked = { onLocked() }
         // When the app itself refreshes the notification place, the "current weather" notification follows.
@@ -115,6 +125,16 @@ class AppContainer(val context: Context) {
                 Triple(place, f, s)
             }.distinctUntilChanged { a, b -> a?.second?.fetched == b?.second?.fetched && a?.first == b?.first && a?.third == b?.third }
                 .collect { t -> if (t != null) Notifier(context).current(t.first, t.second, t.third) }
+        }
+        // The widgets and the apps you share the weather with follow what the app itself fetches and shows.
+        appScope.launch {
+            settings.loaded.first { it }
+            places.ready.first { it }
+            combine(settings.settings, places.places, weather.states) { s, ps, st ->
+                val place = ps.find(s.notifyPlace) ?: ps.places.firstOrNull()
+                // Everything a widget shows depends on: the place, its forecast, the units and "Hide in widgets".
+                listOf(place?.id, place?.let { it.nickname ?: it.name }, place?.let { st[it.id]?.forecast?.fetched }, s.tempUnit, s.clock, s.hideInWidgets, s.shareWith)
+            }.distinctUntilChanged().collect { freshWeather() }
         }
     }
 }

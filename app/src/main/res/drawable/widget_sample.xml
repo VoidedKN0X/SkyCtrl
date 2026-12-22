@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sun behind a cloud, for the widget picker's preview only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#F5B63A"
+        android:pathData="M18,8a10,10 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="#9FB2CC"
+        android:pathData="M15,40a8,8 0,0 1,0 -16a11,11 0,0 1,21 -2a9,9 0,0 1,-1 18z" />
+</vector>

@@ -376,7 +376,7 @@
     <string name="notifications">Notifications</string>
     <string name="notifications_footer">Android runs the check when it\'s due and the phone has a connection, together with other apps\' work while the phone sleeps, so it uses very little battery and may come a little later. The current weather notification also shows on the lock screen.</string>
     <string name="run_in_background">Run in the background</string>
-    <string name="run_in_background_sub">Checks the weather now and then while SkyCtrl is closed. Off: no notifications while it\'s closed.</string>
+    <string name="run_in_background_sub">Checks the weather now and then while SkyCtrl is closed. Off: no notifications, and the widgets don\'t change, while it\'s closed.</string>
     <string name="notifications_off_phone">Notifications are off for SkyCtrl. Turn them on in Android\'s settings to get them.</string>
     <string name="how_often">How often</string>
     <string name="every_n_minutes">Every %1$d minutes</string>
@@ -411,4 +411,22 @@
     <string name="src_met">Forecasts when you pick it as the source. CC BY 4.0</string>
     <string name="src_meteoalarm">Official warnings of Europe\'s weather services, the KMI/IRM\'s for Belgium</string>
     <string name="src_gisco">Which region a place is in, to match warnings</string>
+
+    <!-- Home-screen widgets and "Share weather". -->
+    <string name="widget_weather_name">Weather</string>
+    <string name="widget_weather_desc">The weather at your first place, with the coming hours when you make it taller</string>
+    <string name="widget_clock_name">Weather and clock</string>
+    <string name="widget_clock_desc">The time, the date and the weather</string>
+    <string name="widget_no_place">Add a place in SkyCtrl</string>
+    <string name="widget_no_forecast">No forecast yet</string>
+    <string name="widget_hidden">Hidden</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_as_of">As of %1$s</string>
+    <string name="hide_in_widgets">Hide in widgets</string>
+    <string name="hide_in_widgets_sub">The home-screen widgets show no place and no weather; the clock stays</string>
+    <string name="share_weather">Share weather</string>
+    <string name="share_weather_app_sub">Gets the weather of the place your notifications are about</string>
+    <string name="share_weather_none">No app to share with</string>
+    <string name="share_weather_none_sub">Gadgetbridge (for watches) and other apps that take weather the same way show up here once they\'re installed.</string>
+    <string name="share_weather_footer">Off until you pick an app. It gets the place\'s name, its weather and its forecast, but not its coordinates, each time SkyCtrl fetches the weather. While SkyCtrl is closed that only happens with \"Run in the background\" on.</string>
 </resources>

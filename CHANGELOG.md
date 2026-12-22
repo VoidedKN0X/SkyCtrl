@@ -4,6 +4,17 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.2.0 (2026-12-22)
+
+### Added
+- **Two home-screen widgets.** "Weather" shows the temperature, the condition and today's high and low, and the coming hours when you make it taller. "Weather and clock" adds the time and the date, in your phone's language and 12 or 24 hour style. Tap the weather to open SkyCtrl, the time to open ClockCtrl or your phone's own clock app.
+- The widgets never wake the phone by themselves: they follow the app and "Run in the background", and the clock is Android's own. The refresh sign on the taller widget fetches the weather right away. "Hide in widgets" (Settings > Privacy and security) leaves only the clock.
+- **Share weather.** Pick Gadgetbridge in Settings and your watch shows SkyCtrl's weather, with the coming hours and days, air quality, sun and moon. Off until you pick an app; the app gets the place's name but not its coordinates.
+- Tapping the tab you are on scrolls its page back to the top.
+
+### Changed
+- Turning the phone keeps the page you were on.
+
 ## v0.1.4 (2026-12-18)
 
 ### Fixed

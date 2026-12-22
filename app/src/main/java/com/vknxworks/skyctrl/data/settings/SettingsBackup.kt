@@ -42,6 +42,7 @@ data class ExportedSettings(
     /** Android only. Restoring can only turn these on, never off. */
     val hideScreenshots: Boolean? = null,
     val hideRecents: Boolean? = null,
+    val hideInWidgets: Boolean? = null,
 )
 
 /**
@@ -104,6 +105,7 @@ object SettingsBackups {
             lockTimeout = s.lockTimeout.name,
             hideScreenshots = s.hideScreenshots,
             hideRecents = s.hideRecents,
+            hideInWidgets = s.hideInWidgets,
         ),
     )
 
@@ -163,6 +165,7 @@ object SettingsBackups {
             lockTimeout = if (lock != null && lock.ordinal <= cur.lockTimeout.ordinal) lock else cur.lockTimeout,
             hideScreenshots = cur.hideScreenshots || s.hideScreenshots == true,
             hideRecents = cur.hideRecents || s.hideRecents == true,
+            hideInWidgets = cur.hideInWidgets || s.hideInWidgets == true,
         )
     }
 }

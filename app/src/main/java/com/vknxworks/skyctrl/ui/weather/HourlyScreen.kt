@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import com.vknxworks.skyctrl.R
+import com.vknxworks.skyctrl.ui.nav.HourlyRoute
 import com.vknxworks.skyctrl.data.weather.Hour
 import com.vknxworks.skyctrl.data.weather.UnitPrefs
 import com.vknxworks.skyctrl.data.weather.Units
@@ -55,7 +56,7 @@ private var lastKind = ChartKind.Temp
 /** Hourly: a chart for the next 48 hours (picked with the chips), then every hour in a list with its details. */
 @Composable
 fun HourlyScreen() {
-    WeatherTab { v ->
+    WeatherTab(HourlyRoute) { v ->
         val hours = v.forecast.hoursFrom(v.now).take(48)
         if (hours.isEmpty()) {
             item { MessageView(Icons.Outlined.Cloud, stringResource(R.string.no_hourly), stringResource(R.string.refresh_to_get)) }

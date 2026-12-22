@@ -35,7 +35,9 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Umbrella
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.WbCloudy
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,6 +67,8 @@ import com.vknxworks.skyctrl.ui.lock.PinRequest
 import com.vknxworks.skyctrl.ui.lock.findActivity
 import com.vknxworks.skyctrl.ui.places.rememberLocationSwitch
 import com.vknxworks.skyctrl.ui.theme.PulseAccent
+import com.vknxworks.skyctrl.data.share.ShareApp
+import com.vknxworks.skyctrl.data.share.WeatherShare
 import com.vknxworks.skyctrl.ui.weather.Fmt
 import com.vknxworks.skyctrl.ui.weather.refreshSelected
 import kotlinx.coroutines.launch
@@ -136,6 +140,8 @@ fun SettingsScreen() {
             }
 
             NotificationsGroup(settings) { after, t -> set(after, t) }
+
+            ShareGroup(settings)
 
             BackupGroup()
 
@@ -247,6 +253,27 @@ private fun NotificationsGroup(settings: AppSettings, set: (() -> Unit, (AppSett
     }
 }
 
+/** "Share weather": one switch per app on the phone that takes weather in Gadgetbridge's format; all off to begin with. */
+@Composable
+private fun ShareGroup(settings: AppSettings) {
+    val context = LocalContext.current
+    val c = context.container
+    var apps by remember { mutableStateOf(emptyList<ShareApp>()) }
+    // Looked up again when the screen comes back: one may have been installed or removed meanwhile.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        apps = WeatherShare.apps(context)
+        onPauseOrDispose { }
+    }
+    Group(stringResource(R.string.share_weather), footer = stringResource(R.string.share_weather_footer)) {
+        if (apps.isEmpty()) GroupRow(stringResource(R.string.share_weather_none), stringResource(R.string.share_weather_none_sub), Icons.Outlined.Watch)
+        for (app in apps) {
+            GroupSwitch(app.label, stringResource(R.string.share_weather_app_sub), app.pkg in settings.shareWith, Icons.Outlined.Watch) { on ->
+                c.appScope.launch { c.settings.update { it.copy(shareWith = if (on) it.shareWith + app.pkg else it.shareWith - app.pkg) } }
+            }
+        }
+    }
+}
+
 /** Privacy and security: the shared Ctrl series app lock, then hiding SkyCtrl in screenshots and Recents. */
 @Composable
 private fun PrivacyAndSecurityGroup(settings: AppSettings) {
@@ -315,5 +342,11 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
             checked = settings.hideRecents,
             icon = Icons.Outlined.Layers,
         ) { on -> c.appScope.launch { c.settings.update { it.copy(hideRecents = on) } } }
+        GroupSwitch(
+            stringResource(R.string.hide_in_widgets),
+            stringResource(R.string.hide_in_widgets_sub),
+            checked = settings.hideInWidgets,
+            icon = Icons.Outlined.Widgets,
+        ) { on -> c.appScope.launch { c.settings.update { it.copy(hideInWidgets = on) } } }
     }
 }

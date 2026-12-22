@@ -26,6 +26,18 @@
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
     <!-- Not a phone-only app: location and a GPS are optional. -->
+    <queries>
+        <!-- "Share weather": the apps that take weather in Gadgetbridge's format, so they can be offered. -->
+        <intent>
+            <action android:name="nodomain.freeyourgadget.gadgetbridge.ACTION_GENERIC_WEATHER" />
+        </intent>
+        <!-- A tap on the time in the clock widget opens the clock app: ClockCtrl, or the phone's own. -->
+        <package android:name="com.vknxworks.clockctrl" />
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
+        </intent>
+    </queries>
+
     <uses-feature android:name="android.hardware.location" android:required="false" />
 
     <!-- intentMatchingFlags (Android 16+): other apps can only start SkyCtrl with an intent that matches its
@@ -69,6 +81,36 @@
             android:name=".background.CheckJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- The "Weather" home-screen widget. Not exported: only Android and SkyCtrl itself reach it. -->
+        <receiver
+            android:name=".widget.WeatherWidget"
+            android:exported="false"
+            android:label="@string/widget_weather_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="com.vknxworks.skyctrl.widget.REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_weather_info" />
+        </receiver>
+
+        <!-- The "Weather and clock" home-screen widget. Not exported: only Android and SkyCtrl itself reach it. -->
+        <receiver
+            android:name=".widget.ClockWidget"
+            android:exported="false"
+            android:label="@string/widget_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="com.vknxworks.skyctrl.widget.REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_info" />
+        </receiver>
 
         <!-- No downloadable emoji font: don't let androidx.emoji2 look one up from a font provider
              at start-up. Emoji are drawn with the phone's own emoji font instead. -->

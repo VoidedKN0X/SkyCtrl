@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.skyctrl.R
 import com.vknxworks.skyctrl.data.weather.UnitPrefs
@@ -83,6 +84,10 @@ data class AppSettings(
     val hideScreenshots: Boolean = false,
     /** "Hide in recent apps": the Recents view shows a blank card. Screenshots still work. */
     val hideRecents: Boolean = false,
+    /** "Hide in widgets": the home-screen widgets show no place and no weather (the clock stays). */
+    val hideInWidgets: Boolean = false,
+    /** "Share weather": the package names of the apps that get it (none until you pick one; not in backups). */
+    val shareWith: Set<String> = emptySet(),
 ) {
     val anyNotifications: Boolean get() = notifyAlerts || notifyDaily || notifyCurrent || notifyRain
 
@@ -160,6 +165,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val lockTimeout = stringPreferencesKey("lock_timeout")
         val hideScreenshots = booleanPreferencesKey("hide_screenshots")
         val hideRecents = booleanPreferencesKey("hide_recents")
+        val hideInWidgets = booleanPreferencesKey("hide_in_widgets")
+        val shareWith = stringSetPreferencesKey("share_with")
     }
 
     /** The saved settings; if the settings file can't be read, the defaults instead of a crash. */
@@ -215,6 +222,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             lockTimeout = enumOr(this[K.lockTimeout], LockTimeout.IMMEDIATELY),
             hideScreenshots = this[K.hideScreenshots] ?: false,
             hideRecents = this[K.hideRecents] ?: false,
+            hideInWidgets = this[K.hideInWidgets] ?: false,
+            shareWith = this[K.shareWith] ?: emptySet(),
         ).checked()
     }
 
@@ -249,6 +258,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 p[K.lockTimeout] = s.lockTimeout.name
                 p[K.hideScreenshots] = s.hideScreenshots
                 p[K.hideRecents] = s.hideRecents
+                p[K.hideInWidgets] = s.hideInWidgets
+                p[K.shareWith] = s.shareWith
             }
             // Whoever reads the settings right after this sees the change (the store's own update follows).
             saved?.let { current.value = it }

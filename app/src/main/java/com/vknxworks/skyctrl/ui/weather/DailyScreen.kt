@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.skyctrl.R
+import com.vknxworks.skyctrl.ui.nav.DailyRoute
 import com.vknxworks.skyctrl.container
 import com.vknxworks.skyctrl.data.weather.Units
 import com.vknxworks.skyctrl.data.weather.whole
@@ -44,7 +45,7 @@ import com.vknxworks.skyctrl.ui.theme.Gutter
 /** Daily: up to 16 days (about 10 with MET Norway), each with its range bar; tap a day for its page. */
 @Composable
 fun DailyScreen() {
-    WeatherTab { v ->
+    WeatherTab(DailyRoute) { v ->
         val days = v.forecast.daysFrom(v.now)
         if (days.isEmpty()) {
             item { MessageView(Icons.Outlined.CalendarMonth, stringResource(R.string.no_daily), stringResource(R.string.refresh_to_get)) }
