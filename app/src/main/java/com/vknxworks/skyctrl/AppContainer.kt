@@ -6,6 +6,7 @@ import com.vknxworks.skyctrl.background.Notifier
 import com.vknxworks.skyctrl.data.crypto.DataKeyStore
 import com.vknxworks.skyctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.skyctrl.data.crypto.SealedStore
+import com.vknxworks.skyctrl.data.lock.LockReset
 import com.vknxworks.skyctrl.data.lock.LockVault
 import com.vknxworks.skyctrl.data.notify.NotifyState
 import com.vknxworks.skyctrl.data.places.Locator
@@ -86,20 +87,9 @@ class AppContainer(val context: Context) {
     /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so what the lock
      * protects (your places and their kept forecasts) and every setting are deleted and the lock turned off.
+     * Started here, finished by the next start of the app ([LockReset]).
      */
-    suspend fun forgetEverything() {
-        places.update { Places() }
-        weather.clearAll()
-        withContext(Dispatchers.IO) { notifyStore.delete() }
-        settings.update { AppSettings() }
-        withContext(Dispatchers.Main) {
-            PulseAccent.set(true)
-            PulseAccent.changeReduceTransparency(false)
-            BackgroundCheck.apply(context)
-        }
-        vault.disable()
-        AppLock.markUnlocked()
-    }
+    fun forgetEverything() = LockReset.start(appScope, context, vault)
 
     fun onLocked() {
         vault.close()

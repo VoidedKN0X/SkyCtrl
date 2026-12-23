@@ -82,6 +82,7 @@
     <string name="app_lock_subtitle">Vraag een app-pincode (en eventueel je vingerafdruk) bij het openen van SkyCtrl</string>
     <string name="lock_prompt_subtitle">Je plaatsen en hun weer</string>
     <string name="lock_forgot_body">De pincode kan niet worden hersteld. SkyCtrl verwijdert je plaatsen en hun bewaarde verwachtingen (dat is wat de vergrendeling beschermt), zet de instellingen terug en zet de app-vergrendeling uit.</string>
+    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van SkyCtrl in de instellingen van Android.</string>
     <string name="lock_enable_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Vergeet je hem, dan moet SkyCtrl je plaatsen verwijderen.</string>
     <string name="backup_footer">Een bestand met je plaatsen en instellingen. Nooit je pincode of app-vergrendeling, en nooit waar je bent.</string>
     <string name="backup_save">Back-up naar een bestand</string>

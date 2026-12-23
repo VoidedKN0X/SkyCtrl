@@ -4,6 +4,16 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.3.1 (2026-12-23)
+
+Checked on a test phone (Galaxy S9, Android 16) with test builds of this version: the update over 0.3.0 keeps the place and the PIN; a reset that was cut off right after confirming is finished at the next start, with the places gone and the lock off; a normal reset; the home-screen widget shows "Add a place in SkyCtrl" after both; 0 ms of processor time in 65 seconds in the background with the weather page open. What happens when something can't be deleted is checked by automatic tests only.
+
+### Security
+- **"Forgot PIN?" can no longer be cut off halfway.** The app now first writes down that a reset was started, then starts again, deletes everything and takes the lock off as the very last step. If the app is closed, crashes or the phone goes off in between, the next start finishes the reset before anything is shown. Your places and settings go, and widgets show no old weather. If something can not be deleted, the lock stays on and the app says so.
+
+### Fixed
+- The weather page's clock stands still in the background and is right again when you come back.
+
 ## v0.3.0 (2026-12-22)
 
 ### Added

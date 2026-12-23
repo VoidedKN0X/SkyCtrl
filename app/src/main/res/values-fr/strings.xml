@@ -86,6 +86,7 @@
     <string name="app_lock_subtitle">Demander un code PIN (et éventuellement votre empreinte) à l\'ouverture de SkyCtrl</string>
     <string name="lock_prompt_subtitle">Vos lieux et leur météo</string>
     <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. SkyCtrl supprimera vos lieux et leurs prévisions enregistrées (c\'est ce que protège le verrouillage), réinitialisera ses réglages et désactivera le verrouillage de l\'app.</string>
+    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de SkyCtrl dans les paramètres Android.</string>
     <string name="lock_enable_intro">Au moins %1$d chiffres, différent du code PIN de votre téléphone. Si vous l\'oubliez, SkyCtrl devra supprimer vos lieux.</string>
     <string name="backup_footer">Un fichier avec vos lieux et vos réglages. Jamais votre code PIN ni le verrouillage, et jamais votre position.</string>
     <string name="backup_save">Sauvegarder dans un fichier</string>

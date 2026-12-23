@@ -115,6 +115,7 @@
     <string name="app_lock_subtitle">Ask for an app PIN (and optionally your fingerprint) when opening SkyCtrl</string>
     <string name="lock_prompt_subtitle">Your places and their weather</string>
     <string name="lock_forgot_body">The PIN can\'t be recovered. SkyCtrl will remove your places and their saved forecasts (that\'s what the lock protects), reset its settings and turn the app lock off.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear SkyCtrl\'s storage in Android\'s settings.</string>
     <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, SkyCtrl will have to remove your places.</string>
     <string name="backup_footer">A file with your places and settings. Never your PIN or app lock, and never where you are.</string>
     <string name="backup_save">Back up to a file</string>

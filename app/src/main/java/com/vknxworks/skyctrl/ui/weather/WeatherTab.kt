@@ -1,5 +1,8 @@
 package com.vknxworks.skyctrl.ui.weather
 
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,10 +112,14 @@ class WeatherView(
 @Composable
 fun rememberNow(): Long {
     var now by remember { mutableLongStateOf(nowSeconds()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000)
-            now = nowSeconds()
+    // Stands still in the background and is right again at once when you're back.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now = nowSeconds()
+                delay(60_000)
+            }
         }
     }
     return now
