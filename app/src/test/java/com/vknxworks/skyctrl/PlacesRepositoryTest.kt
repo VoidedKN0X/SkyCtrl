@@ -160,4 +160,73 @@ class PlacesRepositoryTest {
         hw.dead.clear()
         assertEquals(listOf("a"), start().names())
     }
+
+    /** The places as 0.3.1 could write them without a key. */
+    private suspend fun plain(vararg ids: String) {
+        val r = add(*ids)
+        val text = kotlinx.serialization.json.Json { encodeDefaults = true; explicitNulls = false }
+            .encodeToString(com.vknxworks.skyctrl.data.places.Places.serializer(), r.places.value)
+        File(dir, "places.json").writeText(text)
+    }
+
+    private fun sealed() = String(File(dir, "places.json").readBytes().copyOf(13)) == "SKYCTRL-REST1"
+
+    @Test fun aReadableListIsEncryptedAsSoonAsItIsOpened() = runBlocking {
+        plain("a", "b")
+        assertFalse(sealed())
+        assertEquals(listOf("a", "b"), start().names())
+        assertTrue(sealed())
+        assertEquals(listOf("a", "b"), start().names())
+    }
+
+    @Test fun aReadableListStaysAsItIsWhileTheKeyIsBusy() = runBlocking {
+        plain("a")
+        val before = files()
+        hw.busy = true
+        val r = start()
+        assertEquals(listOf("a"), r.names())
+        assertFalse(r.unreadable.value)
+        assertEquals(before, files())
+        hw.busy = false
+        start()
+        assertTrue(sealed())
+    }
+
+    @Test fun aReadableListIsEncryptedWithANewKeyWhenTheOldOneIsLost() = runBlocking {
+        plain("a")
+        hw.allDead()
+        assertEquals(listOf("a"), start().names())
+        assertTrue(sealed())
+        assertEquals(listOf("a"), start().names())
+    }
+
+    @Test fun changesBeforeTheFirstReadingJoinTheSavedPlaces() = runBlocking {
+        add("a", "b")
+        // Which comes first differs, so many times, each in a folder of its own.
+        repeat(50) { n ->
+            val own = File(dir, "run$n").apply { mkdirs() }
+            dir.listFiles()!!.filter { it.isFile }.forEach { it.copyTo(File(own, it.name)) }
+            val r = PlacesRepository(own, DataKeyStore(own, hw), scope, { notSaved++ }, emptyList())
+            r.update { it.add(Place(id = "c", name = "c")) }
+            r.update { it.remove("c") }
+            r.update { it.add(Place(id = "d", name = "d")) }
+            until { "d" in r.names() }
+            assertEquals(listOf("a", "b", "d"), r.names())
+            until { runBlocking { PlacesRepository(own, DataKeyStore(own, hw), scope, {}, emptyList()).known() }?.places?.map { it.id } == listOf("a", "b", "d") }
+        }
+        assertEquals(0, notSaved)
+    }
+
+    @Test fun aChangeBeforeTheFirstReadingChangesNothingWhenThePlacesCannotBeOpened() = runBlocking {
+        add("a")
+        val before = files()
+        hw.busy = true
+        val r = PlacesRepository(dir, DataKeyStore(dir, hw), scope, { notSaved++ }, emptyList())
+        r.update { it.add(Place(id = "x", name = "x")) }
+        until { r.ready.value }
+        delay(100)
+        assertTrue(r.unreadable.value)
+        assertEquals(emptyList<String>(), r.names())
+        assertEquals(before, files())
+    }
 }

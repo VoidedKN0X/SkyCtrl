@@ -409,7 +409,7 @@
     <string name="unreadable_start_title">Beginnen zonder je plaatsen?</string>
     <string name="unreadable_start_body">Doe dit alleen als opnieuw proberen niet helpt. Wat niet open kan, blijft bewaard op deze telefoon en komt vanzelf terug als de sleutel ooit weer werkt. Zonder de sleutel kan geen enkele update van de app het openen. Je instellingen blijven.</string>
     <string name="widget_unreadable">Je plaatsen kunnen niet geopend worden. Tik om SkyCtrl te openen.</string>
-    <string name="not_saved">Niet bewaard: de beveiligde opslag van de telefoon geeft de sleutel niet</string>
+    <string name="not_saved">Niet bewaard: telefoon vol, of de beveiligde opslag geeft geen sleutel</string>
     <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd.</string>
     <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
     <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder de sleutel kom je er alleen in met \"Pincode vergeten?\"; daar staat eerst wat er gewist wordt.</string>

@@ -413,7 +413,7 @@
     <string name="unreadable_start_title">Commencer sans vos lieux ?</string>
     <string name="unreadable_start_body">Ne le faites que si réessayer ne suffit pas. Ce qui ne peut pas être ouvert reste sur ce téléphone et revient tout seul si la clé fonctionne un jour de nouveau. Sans la clé, aucune mise à jour de l\'appli ne peut l\'ouvrir. Vos réglages restent.</string>
     <string name="widget_unreadable">Impossible d\'ouvrir vos lieux. Touchez pour ouvrir SkyCtrl.</string>
-    <string name="not_saved">Non enregistré : le stockage sécurisé du téléphone ne donne pas la clé</string>
+    <string name="not_saved">Non enregistré : téléphone plein, ou pas de clé de chiffrement</string>
     <string name="lock_key_lost">Votre code n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien n\'a été supprimé.</string>
     <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
     <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut faire revenir la clé. Sans elle, il ne reste que \"Code PIN oublié ?\", qui indique d\'abord ce qu\'il efface.</string>

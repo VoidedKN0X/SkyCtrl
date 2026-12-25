@@ -73,22 +73,27 @@ class PlacesRepository(
     suspend fun load() {
         lock.withLock {
             if (_ready.value && !_unreadable.value) return
-            val own = if (store.exists) open(store.read()) else null
+            val found = if (store.exists) store.read() else null
+            val own = found?.let(::open)
             // Earlier versions moved what they couldn't open aside by themselves, and started without places.
             val waiting = !store.exists && store.asides().keys.any { !it.startsWith("-") }
             val older = store.asides().mapNotNull { (_, f) -> open(store.read(f))?.let { f to it } }
             if (store.exists && own == null || waiting && older.isEmpty()) {
                 if (keys.state != DataKeyStore.State.BUSY) _mayStartEmpty.value = true
-                _unreadable.value = true
-                _ready.value = true
+                synchronized(this) {
+                    _unreadable.value = true
+                    _ready.value = true
+                }
                 return
             }
             val all = older.fold(own ?: Places()) { now, (_, more) -> now.with(more) }
             _places.value = all.normalized()
-            if (older.isNotEmpty() && save(_places.value) && _places.value.holds(older.map { it.second })) older.forEach { (f, _) -> f.delete() }
+            // 0.3.1 could write them unencrypted: encrypted as soon as there is a key. Without one it is tried at the next start.
+            val saved = (older.isNotEmpty() || found?.plain == true) && save(_places.value)
+            if (saved && _places.value.holds(older.map { it.second })) older.forEach { (f, _) -> f.delete() }
             _unreadable.value = false
             _mayStartEmpty.value = false
-            _ready.value = true
+            synchronized(this) { _ready.value = true }
         }
     }
 
@@ -130,10 +135,21 @@ class PlacesRepository(
 
     fun find(id: String): Place? = _places.value.find(id)
 
-    /** Changes the places with [f] and saves them. Nothing changes while they can't be opened. */
+    /** Changes asked for before the places were read, in order. */
+    private val early = ArrayList<(Places) -> Places>()
+
+    /**
+     * Changes the places with [f] and saves them. Nothing changes while they can't be opened. Asked for before they were
+     * read, it is done right after that: it would replace the saved places otherwise.
+     */
     fun update(f: (Places) -> Places): Places {
         val next = synchronized(this) {
             if (_unreadable.value) return _places.value
+            if (!_ready.value) {
+                early += f
+                if (early.size == 1) scope.launch(Dispatchers.IO) { afterLoading() }
+                return _places.value
+            }
             val n = f(_places.value).normalized()
             _places.value = n
             n
@@ -142,6 +158,12 @@ class PlacesRepository(
             if (!lock.withLock { _unreadable.value || save(_places.value) }) onNotSaved()
         }
         return next
+    }
+
+    private suspend fun afterLoading() {
+        load()
+        val all = synchronized(this) { early.toList().also { early.clear() } }
+        update { all.fold(it) { now, f -> f(now) } }
     }
 
     fun select(id: String) = update { it.copy(selected = id) }

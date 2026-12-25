@@ -442,7 +442,7 @@
     <string name="unreadable_start_title">Start without your places?</string>
     <string name="unreadable_start_body">Only do this if trying again doesn\'t help. What can\'t be opened is kept on this phone and comes back by itself if the key ever works again. Without the key, no app update can open it. Your settings stay.</string>
     <string name="widget_unreadable">Your places can\'t be opened. Tap to open SkyCtrl.</string>
-    <string name="not_saved">Not saved: the phone\'s secure storage doesn\'t give the key</string>
+    <string name="not_saved">Not saved: the phone is full, or its secure storage gives no key</string>
     <string name="lock_key_lost">Your PIN isn\'t wrong: this phone can\'t use the secure key behind it any more. That can happen after a phone update. Nothing was deleted.</string>
     <string name="lock_key_lost_fingerprint">Unlock with your fingerprint, then choose a PIN again. It can be the same one.</string>
     <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\"; it says first what it erases.</string>

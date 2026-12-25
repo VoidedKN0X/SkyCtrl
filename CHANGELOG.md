@@ -4,6 +4,15 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.3.3 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up places and stand-ins for busy and lost keys, without internet and without a crash. **A list saved unencrypted:** 0.3.1 with a lost key wrote one; 0.3.2 opened it and left it readable; this version encrypted it just by opening it, also after an update with the app lock on, and the place was still there after a restart. While no key could be had, it stayed as it was, and a change was answered with the new "Not saved" text. When the old key worked again, the older places joined it. **Done with taps:** the PIN after the update, turning the lock off and on again, moving a place, removing one, and "Forgot PIN?" to the end, after which only the lock's own switched-off files were left. **Done with a test command, with reading slowed down on purpose:** a change asked for while the places were still being read, which 0.3.2 lost and this version kept. **Not tried:** a full storage, the update straight from 0.3.1, widgets, notifications, weather from the internet, your location, a phone that really lost its keys, and a real fingerprint.
+
+### Fixed
+- **A list of places that 0.3.1 saved unencrypted is encrypted as soon as SkyCtrl opens it.** 0.3.2 only did that when you changed something in it. If the phone doesn't give the key at that moment, SkyCtrl tries again at its next start.
+- A change made in the first moment after the start, while SkyCtrl is still reading your places, joins them. 0.3.2 lost it, and could even have saved it in their place.
+- "Not saved" now also says that the phone's storage may be full, not only that the key is missing.
+
 ## v0.3.2 (2026-12-25)
 
 Some phones no longer give apps the keys they keep in the phone's separate security chip after a system update. SkyCtrl then started without your places.

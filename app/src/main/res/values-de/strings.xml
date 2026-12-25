@@ -413,7 +413,7 @@
     <string name="unreadable_start_title">Ohne deine Orte beginnen?</string>
     <string name="unreadable_start_body">Tu das nur, wenn erneutes Versuchen nicht hilft. Was sich nicht öffnen lässt, bleibt auf diesem Smartphone und kommt von selbst zurück, falls der Schlüssel je wieder funktioniert. Ohne den Schlüssel kann kein App-Update es öffnen. Deine Einstellungen bleiben.</string>
     <string name="widget_unreadable">Deine Orte lassen sich nicht öffnen. Tippe, um SkyCtrl zu öffnen.</string>
-    <string name="not_saved">Nicht gespeichert: Der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus</string>
+    <string name="not_saved">Nicht gespeichert: Speicher voll oder kein Schlüssel verfügbar</string>
     <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Smartphone kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht.</string>
     <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
     <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn hilft nur \"PIN vergessen?\"; dort steht zuerst, was gelöscht wird.</string>

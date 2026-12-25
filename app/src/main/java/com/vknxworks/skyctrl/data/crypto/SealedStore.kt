@@ -2,8 +2,11 @@ package com.vknxworks.skyctrl.data.crypto
 
 import java.io.File
 
-/** What reading a sealed file gave: [bytes], or nothing because there is no file, or (then [shut]) because it can't be opened. */
-class Found(val bytes: ByteArray?, val shut: Boolean = false)
+/**
+ * What reading a sealed file gave: [bytes], or nothing because there is no file, or (then [shut]) because it can't be
+ * opened. [plain]: it is not encrypted, 0.3.1 could write it like that.
+ */
+class Found(val bytes: ByteArray?, val shut: Boolean = false, val plain: Boolean = false)
 
 /**
  * One small file in SkyCtrl's private storage, encrypted at rest with the app's data key ([DataKeyStore],
@@ -22,7 +25,7 @@ class SealedStore(private val file: File, private val keys: DataKeyStore) {
     fun read(from: File = file): Found {
         if (!from.exists()) return Found(null)
         val bytes = runCatching { from.readBytes() }.getOrNull() ?: return Found(null, shut = true)
-        if (!SealedFile.isSealed(bytes)) return Found(bytes)
+        if (!SealedFile.isSealed(bytes)) return Found(bytes, plain = true)
         keys.get(create = false)?.let { key -> runCatching { SealedFile.open(key, bytes) }.onSuccess { return Found(it) } }
         // Also for the file itself: a forecast saved while the key was lost made a new one, and the old may come back.
         for (key in keys.older()) runCatching { SealedFile.open(key, bytes) }.onSuccess { return Found(it) }
