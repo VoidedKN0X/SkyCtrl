@@ -58,7 +58,7 @@ class WeatherRepository(
     suspend fun ensureLoaded(id: String) {
         if (_states.value.containsKey(id)) return
         val f = withContext(Dispatchers.IO) {
-            store(id).read()?.let { runCatching { json.decodeFromString(Forecast.serializer(), String(it, Charsets.UTF_8)) }.getOrNull()?.sanitized() }
+            store(id).read().bytes?.let { runCatching { json.decodeFromString(Forecast.serializer(), String(it, Charsets.UTF_8)) }.getOrNull()?.sanitized() }
         }
         _states.update { m -> if (m.containsKey(id)) m else m + (id to PlaceState(forecast = f)) }
     }
@@ -70,7 +70,7 @@ class WeatherRepository(
     /** Forgets a removed place's forecast. */
     fun forget(id: String) {
         _states.update { it - id }
-        scope.launch(Dispatchers.IO) { store(id).delete() }
+        scope.launch(Dispatchers.IO) { store(id).run { asides().values.forEach { it.delete() }; delete() } }
     }
 
     /** Clears every kept forecast (Settings → "Clear saved forecasts"). */

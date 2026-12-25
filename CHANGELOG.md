@@ -4,6 +4,28 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.3.2 (2026-12-25)
+
+Some phones no longer give apps the keys they keep in the phone's separate security chip after a system update. SkyCtrl then started without your places.
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up places, and stand-ins for a busy and a lost key and for the fingerprint, without internet and without a crash: updating from 0.3.1 with the app lock on, where the place stayed, and one that 0.3.1 had put aside while the key was busy came back; turning the lock off and on again; a busy key, which was said, and the places were back once it worked; a lost key, which was said, with "Start empty" as a choice, and the old places joined the new ones when the key worked again; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.3.1 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **With test commands instead of taps:** adding the made-up places, and damaging the keys and files. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Only read in the code:** that a backup waits for your places. **Not tried:** weather from the internet, your location, notifications and widgets, a phone that really lost its keys and a real fingerprint.
+
+### Fixed
+- **Your PIN works again after a phone update that broke its key.** Some phones lose the key behind the PIN when the system is updated, and then refuse the right PIN. SkyCtrl now says so, and lets you in with your fingerprint or by resetting the lock with your phone's screen lock. What the app keeps stays.
+- **Places that can't be opened are never replaced.** SkyCtrl now says that it can't open them and keeps trying, also in its widgets, instead of starting a new, empty list. "Start empty" is only offered when trying again didn't help, keeps the old list on the phone, and puts it back with the new places if the key ever works again.
+- **Your places are never saved unencrypted any more.** 0.3.1 did that when the phone didn't give the key; a list saved that way is encrypted when it is saved again, for example when you add, remove or reorder a place.
+- **A weather alert or shortcut always opens the place it is about.** The request could get lost while SkyCtrl was still reading your places. A name you are typing for a place stays.
+- **A damaged settings file no longer silently turns your settings back to the standard ones.** SkyCtrl now says that it can't read them, with "Try again" and "Start over", and changes nothing meanwhile. Until then what hides something is on, and sharing, your location and notifications are off.
+- **A save that can't be put in its place no longer removes the copy that was there.**
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and SkyCtrl says so.
+- **A backup never leaves out your places.** When they can't be opened, or Android ended SkyCtrl while you were choosing where to save it, SkyCtrl waits for them, or says why there is no backup.
+
+### Changed
+- What can still be opened moves by itself to a new key that isn't in the separate security chip, one step per start, so another system update can't lock it the same way.
+
+### Good to know
+- What was encrypted with a key the phone really lost can't be opened by any version of SkyCtrl. It is kept on the phone in case the key comes back.
+
 ## v0.3.1 (2026-12-23)
 
 Checked on a test phone (Galaxy S9, Android 16) with test builds of this version: the update over 0.3.0 keeps the place and the PIN; a reset that was cut off right after confirming is finished at the next start, with the places gone and the lock off; a normal reset; the home-screen widget shows "Add a place in SkyCtrl" after both. What happens when something can't be deleted is checked by automatic tests only.

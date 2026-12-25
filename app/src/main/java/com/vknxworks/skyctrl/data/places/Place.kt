@@ -69,6 +69,12 @@ data class Places(
         return Places(list, sel)
     }
 
+    /** These places, and those of [older] that aren't among them (kept aside while they couldn't be opened). */
+    fun with(older: Places): Places = copy(places = places + older.places.filter { find(it.id) == null }, selected = selected.ifEmpty { older.selected }).normalized()
+
+    /** Every place of [older] is here (there may have been too many). */
+    fun holds(older: List<Places>): Boolean = older.all { o -> o.places.all { find(it.id) != null } }
+
     /** Adds a place from search (or moves to it when it's already there) and shows it. */
     fun add(place: Place): Places =
         copy(places = if (places.any { it.id == place.id }) places else places + place, selected = place.id).normalized()

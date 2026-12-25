@@ -1,5 +1,6 @@
 package com.vknxworks.skyctrl.ui.nav
 
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.displayCutout
@@ -69,6 +70,7 @@ import com.vknxworks.skyctrl.container
 import com.vknxworks.skyctrl.ui.components.CtrlBottomBar
 import com.vknxworks.skyctrl.ui.components.LocalBottomClearance
 import com.vknxworks.skyctrl.ui.components.TabItem
+import com.vknxworks.skyctrl.ui.places.PlacesGate
 import com.vknxworks.skyctrl.ui.places.PlacesScreen
 import com.vknxworks.skyctrl.ui.places.SearchScreen
 import com.vknxworks.skyctrl.ui.settings.SettingsScreen
@@ -94,6 +96,7 @@ val LocalTabs = staticCompositionLocalOf<(Int) -> Unit> { {} }
 fun AppRoot() {
     Surface(Modifier.fillMaxSize().pulseBackground(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) {
         MainScaffold()
+        if (com.vknxworks.skyctrl.ui.lock.AppLock.request == null) com.vknxworks.skyctrl.ui.components.SettingsNotice(androidx.compose.ui.platform.LocalContext.current.container.settings.safe)
     }
 }
 
@@ -133,6 +136,14 @@ private fun MainScaffold() {
     val shownPlace = placesNow.selectedPlace()?.id
     LaunchedEffect(shownPlace) { shownPlace?.let { c.weather.ensureLoaded(it) } }
 
+    /** For requests from outside: they can come before this page knows which tab is shown. */
+    fun openTab(i: Int) = navController.navigate(topDestinations[i].route) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        // Today is always there; a page that lay on it doesn't come back over what was asked for.
+        restoreState = i != 0
+    }
+
     fun selectTab(i: Int) {
         // The tab you're already on: back to the top of its page.
         if (i == selectedIndex) { TabReselect.fire(topDestinations[i].route); return }
@@ -143,31 +154,35 @@ private fun MainScaffold() {
         }
     }
 
-    val target by LaunchTargets.pending.collectAsStateWithLifecycle()
-    LaunchedEffect(target) {
-        val t = target ?: return@LaunchedEffect
-        LaunchTargets.pending.value = null
-        val parts = t.split('/')
-        val id = parts.getOrNull(1).orEmpty()
-        when (parts[0]) {
-            "today" -> selectTab(0)
-            "hourly" -> selectTab(1)
-            "daily" -> selectTab(2)
-            "places" -> selectTab(3)
-            "search" -> {
-                selectTab(3)
-                navigator.navigate(SearchRoute)
-            }
-            "place", "alerts" -> {
-                c.places.load()
-                if (c.places.find(id) != null) c.places.select(id)
-                selectTab(0)
-                if (parts[0] == "alerts") navigator.navigate(AlertsRoute)
+    LaunchedEffect(Unit) {
+        // Opened while closed: the pages have to exist before one can be opened.
+        LaunchTargets.pending.handEach(ready = { navController.currentBackStackEntryFlow.first() }) { target ->
+            val parts = target.split('/')
+            val id = parts.getOrNull(1).orEmpty()
+            if (parts[0] == "place" || parts[0] == "alerts") c.places.load();
+            {
+                when (parts[0]) {
+                    "today" -> openTab(0)
+                    "hourly" -> openTab(1)
+                    "daily" -> openTab(2)
+                    "places" -> openTab(3)
+                    "search" -> {
+                        openTab(3)
+                        navigator.navigate(SearchRoute)
+                    }
+                    "place", "alerts" -> {
+                        if (c.places.find(id) != null) c.places.select(id)
+                        openTab(0)
+                        if (parts[0] == "alerts") navigator.navigate(AlertsRoute)
+                    }
+                }
             }
         }
     }
 
-    CompositionLocalProvider(LocalNavigator provides navigator, LocalTabs provides ::selectTab) {
+    // What is being typed stays while a page opened from outside lies on top.
+    val shelf = remember(navController) { EditorShelf() }
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalTabs provides ::selectTab, LocalEditorShelf provides shelf) {
         // One navigation host for both layouts: turning the phone keeps the page you were on.
         val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
@@ -236,10 +251,10 @@ private fun PhoneLayout(host: @Composable () -> Unit, showTabs: Boolean, selecte
 @Composable
 private fun AppNavHost(navController: NavHostController) {
     NavHost(navController, startDestination = TodayRoute, modifier = Modifier.islandSource()) {
-        composable<TodayRoute> { TodayScreen() }
-        composable<HourlyRoute> { HourlyScreen() }
-        composable<DailyRoute> { DailyScreen() }
-        composable<PlacesRoute> { PlacesScreen() }
+        composable<TodayRoute> { PlacesGate { TodayScreen() } }
+        composable<HourlyRoute> { PlacesGate { HourlyScreen() } }
+        composable<DailyRoute> { PlacesGate { DailyScreen() } }
+        composable<PlacesRoute> { PlacesGate { PlacesScreen() } }
         composable<YouRoute> { YouScreen() }
         composable<SettingsRoute> { SettingsScreen() }
         composable<AirRoute> { AirScreen() }

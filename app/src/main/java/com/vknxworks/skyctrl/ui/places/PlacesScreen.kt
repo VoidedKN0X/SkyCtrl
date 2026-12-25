@@ -1,5 +1,6 @@
 package com.vknxworks.skyctrl.ui.places
 
+import com.vknxworks.skyctrl.ui.nav.rememberEditorPage
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -105,7 +106,7 @@ fun rememberLocationSwitch(): (Boolean) -> Unit {
     var asking by remember { mutableStateOf(false) }
     fun turnOn() {
         c.appScope.launch {
-            c.settings.update { it.copy(useLocation = true) }
+            if (!c.settings.update { it.copy(useLocation = true) }) return@launch notSaved(context)
             c.places.update { it.withHere(true).copy(selected = Place.HERE) }
             c.weather.refresh(Place.HERE, true) { ok ->
                 if (!ok) c.weather.state(Place.HERE).error?.let { Toast.makeText(context, Fmt.failure(it), Toast.LENGTH_LONG).show() }
@@ -137,7 +138,7 @@ fun rememberLocationSwitch(): (Boolean) -> Unit {
             asking = true
         } else {
             c.appScope.launch {
-                c.settings.update { it.copy(useLocation = false) }
+                if (!c.settings.update { it.copy(useLocation = false) }) return@launch notSaved(context)
                 c.places.update { it.withHere(false) }
                 c.weather.forget(Place.HERE)
             }
@@ -158,7 +159,10 @@ fun PlacesScreen() {
     val list = rememberLazyListState()
     ScrollToTopOnReselect(PlacesRoute, list)
     var menu by remember { mutableStateOf<Place?>(null) }
-    var renaming by remember { mutableStateOf<Place?>(null) }
+    // In memory only, and still there after a page opened from outside lay on top.
+    val page = rememberEditorPage()
+    var renaming by remember(page) { page.keep("renaming") { mutableStateOf<Place?>(null) } }
+    val newName = remember(page) { page.keep("name") { mutableStateOf("") } }
     var removing by remember { mutableStateOf<Place?>(null) }
     // Every place's weather now, refreshed when it's old (when you look at the list).
     LaunchedEffect(places.places.map { it.id }) {
@@ -201,7 +205,7 @@ fun PlacesScreen() {
             Text(Fmt.placeTitle(context, p), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
                 if (!p.isHere) {
-                    GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.Edit, onClick = { menu = null; renaming = p })
+                    GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.Edit, onClick = { menu = null; newName.value = p.nickname.orEmpty(); renaming = p })
                     if (i > 0 && list.getOrNull(i - 1)?.isHere != true) GroupRow(stringResource(R.string.move_up), icon = Icons.Outlined.ArrowUpward, onClick = { menu = null; c.places.update { it.shift(p.id, -1) } })
                     if (i + 1 < list.size) GroupRow(stringResource(R.string.move_down), icon = Icons.Outlined.ArrowDownward, onClick = { menu = null; c.places.update { it.shift(p.id, 1) } })
                 }
@@ -232,7 +236,7 @@ fun PlacesScreen() {
             },
         )
     }
-    renaming?.let { p -> RenameDialog(p, onDismiss = { renaming = null }) { name -> renaming = null; c.places.update { it.withNickname(p.id, name.trim().take(60)) } } }
+    renaming?.let { p -> RenameDialog(p, newName, onDismiss = { renaming = null }) { name -> renaming = null; c.places.update { it.withNickname(p.id, name.trim().take(60)) } } }
 }
 
 @Composable
@@ -287,8 +291,8 @@ private fun PlaceCard(place: Place, st: PlaceState, selected: Boolean, onMenu: (
 }
 
 @Composable
-private fun RenameDialog(place: Place, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    var text by remember { mutableStateOf(place.nickname.orEmpty()) }
+private fun RenameDialog(place: Place, name: androidx.compose.runtime.MutableState<String>, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var text by name
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rename), style = MaterialTheme.typography.titleLarge) },
@@ -391,3 +395,6 @@ fun SearchScreen() {
     }
 }
 
+private suspend fun notSaved(context: android.content.Context) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+    Toast.makeText(context, R.string.not_saved, Toast.LENGTH_LONG).show()
+}

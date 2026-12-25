@@ -55,6 +55,11 @@ class Notifier(private val context: Context) {
         return PendingIntent.getActivity(context, code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
+    /** The saved places can't be opened, so the background check can't tell anything. */
+    fun unreadable() = send(TAG_UNREADABLE, CH_ALERTS, context.getString(R.string.unreadable_title), context.getString(R.string.unreadable_notify), "today")
+
+    fun readable() = nm.cancel(TAG_UNREADABLE, ID)
+
     private fun send(tag: String, channel: String, title: String, body: String, target: String, ongoing: Boolean = false, public: Boolean = false) {
         if (!allowed()) return
         ensureChannels()
@@ -132,6 +137,7 @@ class Notifier(private val context: Context) {
     }
 
     companion object {
+        private const val TAG_UNREADABLE = "unreadable"
         private const val ID = 1
         const val CH_ALERTS = "alerts"
         const val CH_RAIN = "rain"

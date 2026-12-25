@@ -34,13 +34,19 @@ object BackgroundCheck {
     private const val JOB_ID = 4201
     private val running = Mutex()
 
-    /** Plans the next check (or cancels it when the switch is off) and takes back what shouldn't show any more. */
-    fun apply(context: Context) {
+    /** Plans the next check (or cancels it when the switch is off) and takes back what shouldn't show any more.
+     * [again]: from the check itself, which has to come back also while the settings can't be read. */
+    fun apply(context: Context, again: Boolean = false) {
         val c = context.container
         c.appScope.launch {
             // The saved settings, not the defaults before they're read.
             c.settings.loaded.first { it }
             val s = c.settings.settings.value
+            // They can't be read: a check that was planned stays, and what is shown stays too.
+            if (!s.own) {
+                if (again) schedule(context, 3600)
+                return@launch
+            }
             val js = context.getSystemService(JobScheduler::class.java)
             if (!s.background || !s.notifyCurrent) Notifier(context).cancelCurrent()
             if (!s.background) {
@@ -76,9 +82,30 @@ object BackgroundCheck {
             c.settings.loaded.first { it }
             c.places.load()
             val p = c.settings.settings.value
+            // Nobody knows what to tell, or to whom.
+            if (!p.own && !test) {
+                SkyWidgets.update(context)
+                return
+            }
             val now0 = nowSeconds()
             var st = c.notifyState()
             val place = place(c)
+            // Not in the check's own notes: those can't be saved without the key.
+            val told = context.getSharedPreferences("told", Context.MODE_PRIVATE)
+            // Said once until they open again: no warning, rain or widget can tell anything without the places.
+            if (c.places.unreadable.value) {
+                if (p.anyNotifications || SkyWidgets.placed(context) || p.shareWith.isNotEmpty()) {
+                    if (!told.getBoolean("unreadable", false)) Notifier(context).unreadable()
+                    told.edit().putBoolean("unreadable", true).apply()
+                    SkyWidgets.update(context)
+                    c.saveNotifyState(st.copy(lastCheck = now0))
+                }
+                return
+            }
+            if (told.contains("unreadable")) {
+                Notifier(context).readable()
+                told.edit().remove("unreadable").apply()
+            }
             // Something has to want the weather: a notification, a widget on the home screen, or an app it is shared with.
             if (place == null || (!p.anyNotifications && !test && p.shareWith.isEmpty() && !SkyWidgets.placed(context))) {
                 c.saveNotifyState(st.copy(lastCheck = now0))
@@ -120,7 +147,7 @@ object BackgroundCheck {
             c.saveNotifyState(st)
         } finally {
             running.unlock()
-            apply(context)
+            apply(context, again = true)
         }
     }
 }
@@ -140,7 +167,7 @@ class CheckJobService : JobService() {
     override fun onStopJob(params: JobParameters): Boolean {
         job?.cancel()
         // Asked to stop early (no network any more, low battery): plan the next one as usual.
-        BackgroundCheck.apply(applicationContext)
+        BackgroundCheck.apply(applicationContext, again = true)
         return false
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,7 @@ import com.vknxworks.skyctrl.ui.lock.AppLock
 import com.vknxworks.skyctrl.ui.theme.CtrlColors
 import com.vknxworks.skyctrl.ui.theme.PulseAccent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -55,15 +57,20 @@ fun BackupGroup() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val text = SettingsBackups.export(
-            SettingsBackups.from(
-                c.places.places.value, c.settings.settings.value, PulseAccent.enabled, PulseAccent.reduceTransparency,
-                BuildConfig.VERSION_NAME, OffsetDateTime.now().truncatedTo(ChronoUnit.MINUTES).toString(),
-            ),
-        )
         val app = context.applicationContext
         // In the app's scope, so leaving Settings right after picking the file doesn't cut the file short.
         c.appScope.launch {
+            // Android may have ended SkyCtrl while the file was picked: then both are only being read now, or can't be.
+            c.settings.loaded.first { it }
+            val own = c.settings.settings.value.takeIf { it.own }
+            val places = c.places.known()
+            if (own == null || places == null) {
+                withContext(Dispatchers.Main) { Toast.makeText(app, if (own == null) R.string.settings_unreadable else R.string.unreadable_title, Toast.LENGTH_LONG).show() }
+                return@launch
+            }
+            val text = SettingsBackups.export(
+                SettingsBackups.from(places, own, PulseAccent.enabled, PulseAccent.reduceTransparency, BuildConfig.VERSION_NAME, OffsetDateTime.now().truncatedTo(ChronoUnit.MINUTES).toString()),
+            )
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
                     app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
@@ -88,8 +95,11 @@ fun BackupGroup() {
         }
     }
 
+    val unreadable by c.places.unreadable.collectAsStateWithLifecycle()
+    val noSettings by c.settings.safe.unreadable.collectAsStateWithLifecycle()
     Group(stringResource(R.string.backup_title), footer = stringResource(R.string.backup_footer)) {
-        GroupRow(
+        // Without the places or the settings it would be a backup of nothing.
+        if (!unreadable && !noSettings) GroupRow(
             stringResource(R.string.backup_save),
             stringResource(R.string.backup_save_sub),
             icon = Icons.Outlined.FileDownload,
@@ -115,8 +125,17 @@ fun BackupGroup() {
                     val app = context.applicationContext
                     // In the app's scope, so leaving Settings straight away doesn't stop the restore halfway.
                     c.appScope.launch {
+                        // Asked once more; what still can't be opened is kept aside, and the backup starts the new list.
+                        if (c.settings.safe.unreadable.value || !c.places.retry() && !c.places.startEmpty()) {
+                            withContext(Dispatchers.Main) { Toast.makeText(app, R.string.not_saved, Toast.LENGTH_LONG).show() }
+                            return@launch
+                        }
+                        // The settings first: when those can't be saved, the places stay as they are too.
+                        if (!c.settings.update { SettingsBackups.apply(b.settings, it) }) {
+                            withContext(Dispatchers.Main) { Toast.makeText(app, R.string.not_saved, Toast.LENGTH_LONG).show() }
+                            return@launch
+                        }
                         c.places.update { SettingsBackups.applyPlaces(it, b) }
-                        c.settings.update { SettingsBackups.apply(b.settings, it) }
                         withContext(Dispatchers.Main) {
                             b.settings.wallpaperColour?.let { PulseAccent.set(it) }
                             b.settings.reduceTransparency?.let { PulseAccent.changeReduceTransparency(it) }

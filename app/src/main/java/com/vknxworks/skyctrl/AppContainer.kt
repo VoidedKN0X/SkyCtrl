@@ -25,6 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.vknxworks.skyctrl.data.share.KvaesitsoShare
@@ -50,7 +52,9 @@ class AppContainer(val context: Context) {
     private val dataKeys = DataKeyStore(context.filesDir, KeystoreWrapper("skyctrl_data_at_rest"))
 
     /** Your places (encrypted at rest). */
-    val places = PlacesRepository(context.filesDir, dataKeys, appScope)
+    val places = PlacesRepository(context.filesDir, dataKeys, appScope, onNotSaved = {
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, R.string.not_saved, android.widget.Toast.LENGTH_LONG).show() }
+    })
 
     val locator = Locator(context)
 
@@ -62,10 +66,14 @@ class AppContainer(val context: Context) {
 
     /** What the background check remembers between runs. Off the main thread. */
     suspend fun notifyState(): NotifyState = withContext(Dispatchers.IO) {
-        notifyStore.read()?.let { runCatching { json.decodeFromString(NotifyState.serializer(), String(it, Charsets.UTF_8)) }.getOrNull() } ?: NotifyState()
+        // While the key isn't there: what this run of the app knows (a warning comes twice at most, after a restart).
+        lastNotifyState ?: notifyStore.read().bytes?.let { runCatching { json.decodeFromString(NotifyState.serializer(), String(it, Charsets.UTF_8)) }.getOrNull() } ?: NotifyState()
     }
 
+    @Volatile private var lastNotifyState: NotifyState? = null
+
     suspend fun saveNotifyState(s: NotifyState) = withContext(Dispatchers.IO) {
+        lastNotifyState = s
         notifyStore.write(json.encodeToString(NotifyState.serializer(), s).toByteArray(Charsets.UTF_8))
     }
 
@@ -83,6 +91,13 @@ class AppContainer(val context: Context) {
     fun disableLock() {
         vault.disable()
     }
+
+    /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays: nothing is encrypted with that key. The old lock stays until [pin] is saved, so cut off
+     * before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
 
     /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so what the lock
@@ -118,10 +133,15 @@ class AppContainer(val context: Context) {
             }.distinctUntilChanged { a, b -> a?.second?.fetched == b?.second?.fetched && a?.first == b?.first && a?.third == b?.third }
                 .collect { t -> if (t != null) Notifier(context).current(t.first, t.second, t.third) }
         }
+        // Settings that can be read again: the background check is planned as they say.
+        appScope.launch {
+            settings.loaded.first { it }
+            settings.settings.map { it.own }.distinctUntilChanged().drop(1).collect { own -> if (own) BackgroundCheck.apply(context) }
+        }
         // The weather source for Kvaesitso exists only while it is switched on.
         appScope.launch {
             settings.loaded.first { it }
-            settings.settings.map { it.kvaesitso }.distinctUntilChanged().collect { on -> runCatching { KvaesitsoShare.apply(context, on) } }
+            settings.settings.filter { it.own }.map { it.kvaesitso }.distinctUntilChanged().collect { on -> runCatching { KvaesitsoShare.apply(context, on) } }
         }
         // The widgets and the apps you share the weather with follow what the app itself fetches and shows.
         appScope.launch {

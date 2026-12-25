@@ -70,7 +70,7 @@ object SkyWidgets {
         val place = if (s.hideInWidgets) null else BackgroundCheck.place(c)
         if (place != null) c.weather.ensureLoaded(place.id)
         val fc = place?.let { c.weather.state(it.id).forecast }
-        val d = Drawing(context, place, fc, Fmt.units(context, s), s.hideInWidgets)
+        val d = Drawing(context, place, fc, Fmt.units(context, s), s.hideInWidgets, c.places.unreadable.value)
         for (p in providers) {
             val w = ids(context, p)
             if (w.isNotEmpty()) manager.updateAppWidget(w, if (p == ClockWidget::class.java) d.clock() else d.weather())
@@ -90,7 +90,7 @@ object SkyWidgets {
 }
 
 /** Builds the RemoteViews of both widgets for one state of the weather. */
-private class Drawing(private val context: Context, private val place: Place?, private val fc: Forecast?, private val units: UnitPrefs, private val hidden: Boolean) {
+private class Drawing(private val context: Context, private val place: Place?, private val fc: Forecast?, private val units: UnitPrefs, private val hidden: Boolean, private val unreadable: Boolean) {
     private val now = nowSeconds()
     private val w = fc?.let { WidgetWeather.of(it, now) }
     private val zone = when {
@@ -102,6 +102,7 @@ private class Drawing(private val context: Context, private val place: Place?, p
     /** What to say instead of the weather, when there is none to show. */
     private val instead: Int? = when {
         hidden -> R.string.widget_hidden
+        unreadable -> R.string.widget_unreadable
         place == null -> R.string.widget_no_place
         w == null -> R.string.widget_no_forecast
         else -> null

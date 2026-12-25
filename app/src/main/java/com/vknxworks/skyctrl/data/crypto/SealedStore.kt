@@ -2,48 +2,59 @@ package com.vknxworks.skyctrl.data.crypto
 
 import java.io.File
 
+/** What reading a sealed file gave: [bytes], or nothing because there is no file, or (then [shut]) because it can't be opened. */
+class Found(val bytes: ByteArray?, val shut: Boolean = false)
+
 /**
  * One small file in SkyCtrl's private storage, encrypted at rest with the app's data key ([DataKeyStore],
  * [SealedFile]): your places, the kept forecasts, the background check's notes.
  *
- * A sealed file that can't be opened (the key in the phone's secure storage is gone, or the file is damaged) is
- * never overwritten: it is moved aside as `<name>.unreadable` and a new one starts. Call from a background thread.
+ * Nothing is ever written unencrypted, and a file that can't be opened is never moved or deleted by itself. Whoever
+ * uses this decides whether it may be written over: a forecast can be fetched again, your places can't. Call from a
+ * background thread.
  */
 class SealedStore(private val file: File, private val keys: DataKeyStore) {
     private val tmp = File(file.parentFile, file.name + ".tmp")
+    val exists get() = file.exists()
 
-    /** The file's contents, or null when there is none (or it couldn't be opened: then it was moved aside). */
+    /** The contents of [from]: the file itself, or one kept aside. Older data keys are tried too. */
     @Synchronized
-    fun read(): ByteArray? {
-        if (!file.exists()) return null
-        val bytes = runCatching { file.readBytes() }.getOrNull() ?: return null
-        if (!SealedFile.isSealed(bytes)) return bytes
-        val key = keys.get(create = false)
-        val plain = key?.let { runCatching { SealedFile.open(it, bytes) }.getOrNull() }
-        if (plain == null) {
-            runCatching {
-                var aside = File(file.parentFile, file.name + ".unreadable")
-                if (aside.exists()) aside = File(file.parentFile, file.name + ".unreadable." + System.currentTimeMillis())
-                file.renameTo(aside)
-            }
-            return null
-        }
-        return plain
+    fun read(from: File = file): Found {
+        if (!from.exists()) return Found(null)
+        val bytes = runCatching { from.readBytes() }.getOrNull() ?: return Found(null, shut = true)
+        if (!SealedFile.isSealed(bytes)) return Found(bytes)
+        keys.get(create = false)?.let { key -> runCatching { SealedFile.open(key, bytes) }.onSuccess { return Found(it) } }
+        // Also for the file itself: a forecast saved while the key was lost made a new one, and the old may come back.
+        for (key in keys.older()) runCatching { SealedFile.open(key, bytes) }.onSuccess { return Found(it) }
+        return Found(null, shut = true)
     }
 
-    /** Replaces the file in one step with [plain], sealed. */
+    /** Replaces the file in one step with [plain], sealed. False: nothing was written. */
     @Synchronized
     fun write(plain: ByteArray): Boolean = runCatching {
         file.parentFile?.mkdirs()
-        val sealed = keys.get(create = true)?.let { SealedFile.sealChecked(it, plain) }
-        SealedFile.writeAtomic(file, tmp, sealed ?: plain)
+        val sealed = keyToSave()?.let { SealedFile.sealChecked(it, plain) } ?: return false
+        SealedFile.writeAtomic(file, tmp, sealed)
         true
     }.getOrDefault(false)
+
+    /** A lost key makes way for a new one, and is kept: otherwise nothing could be saved any more. A busy one doesn't. */
+    private fun keyToSave(): ByteArray? =
+        keys.get(create = true) ?: if (keys.state == DataKeyStore.State.LOST) keys.startNew() else null
+
+    /** The files kept aside, by what their name ends in; "" (or "." and a time) are the ones earlier versions made. */
+    fun asides(): Map<String, File> = file.parentFile?.listFiles().orEmpty().filter { it.name.startsWith(file.name + ASIDE) }
+        .associateBy { it.name.removePrefix(file.name + ASIDE) }
+
+    fun setAside(end: String, from: File = file): Boolean = !from.exists() || from.renameTo(File(file.path + ASIDE + end))
 
     @Synchronized
     fun delete() {
         file.delete()
         tmp.delete()
-        file.parentFile?.listFiles()?.filter { it.name.startsWith(file.name + ".unreadable") }?.forEach { it.delete() }
+    }
+
+    private companion object {
+        const val ASIDE = ".unreadable"
     }
 }

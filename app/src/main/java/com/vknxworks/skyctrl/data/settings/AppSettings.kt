@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -15,15 +13,14 @@ import com.vknxworks.skyctrl.R
 import com.vknxworks.skyctrl.data.weather.UnitPrefs
 import com.vknxworks.skyctrl.data.weather.Units
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "skyctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "skyctrl")
 
 /** How long SkyCtrl can be in the background before the app lock asks again (-1: only after a restart). */
 enum class LockTimeout(@StringRes val label: Int, val millis: Long) {
@@ -90,6 +87,8 @@ data class AppSettings(
     val shareWith: Set<String> = emptySet(),
     /** The Kvaesitso launchers that may read the weather ("package/certificate"). Not in a backup either. */
     val kvaesitso: Set<String> = emptySet(),
+    /** The user's own settings; false for the cautious ones that count while those can't be read. Never saved. */
+    val own: Boolean = true,
 ) {
     val anyNotifications: Boolean get() = notifyAlerts || notifyDaily || notifyCurrent || notifyRain
 
@@ -172,26 +171,42 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val kvaesitso = stringSetPreferencesKey("kvaesitso")
     }
 
-    /** The saved settings; if the settings file can't be read, the defaults instead of a crash. */
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
+    /**
+     * The settings file. While it can't be read, what hides something is on, and what shares, asks for your location or
+     * fetches more than the forecast is off.
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/skyctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.hideInWidgets] = true
+        it[K.lockTimeout] = LockTimeout.IMMEDIATELY.name
+        it[K.useLocation] = false
+        it[K.airQuality] = false
+        it[K.background] = false
+        it[K.notifyAlerts] = false
+        it[K.notifyDaily] = false
+        it[K.notifyCurrent] = false
+        it[K.notifyRain] = false
+        it[K.shareWith] = emptySet()
+        it[K.kvaesitso] = emptySet()
     }
 
-    private val current = MutableStateFlow(AppSettings())
+    private val cautious = safe.cautious.toSettings().copy(own = false)
+    private val current = MutableStateFlow(cautious)
     private val read = MutableStateFlow(false)
 
-    /** The settings; the defaults until the saved ones have been read (see [loaded]). */
+    /** The settings; the cautious ones until the saved ones have been read (see [loaded]), or while they can't be. */
     val settings: StateFlow<AppSettings> = current
 
     /**
      * True once the saved settings have been read from storage. Always set after [settings] got its first
-     * saved value, so whoever sees `true` here also sees the saved settings.
+     * saved value, so whoever sees `true` here also sees the saved settings, or the cautious ones when they can't be read.
      */
     val loaded: StateFlow<Boolean> = read
 
     init {
         scope.launch {
-            prefs.map { it.toSettings() }.collect { s ->
+            safe.dataOrCautious.map { if (it === safe.cautious) cautious else it.toSettings() }.collect { s ->
                 current.value = s
                 read.value = true
             }
@@ -231,11 +246,11 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         ).checked()
     }
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        try {
+    /** Saves a change. False, with nothing changed, when that isn't possible (settings that can't be read, a full storage). */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
+        return try {
             var saved: AppSettings? = null
-            context.appDataStore.edit { p ->
+            safe.edit { p ->
                 val s = transform(p.toSettings()).checked()
                 saved = s
                 p[K.theme] = s.theme
@@ -268,8 +283,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             }
             // Whoever reads the settings right after this sees the change (the store's own update follows).
             saved?.let { current.value = it }
+            true
         } catch (e: IOException) {
-            // Nothing to do: the settings stay as they were.
+            false
         }
     }
 }

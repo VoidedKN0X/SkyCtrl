@@ -144,7 +144,7 @@ class KvaesitsoPlugin : ContentProvider() {
                         "getState" -> {
                             c.places.load()
                             putString("type", "Ready")
-                            putString("text", BackgroundCheck.place(c)?.let { Fmt.placeTitle(c.context, it) } ?: c.context.getString(R.string.kvaesitso_no_place))
+                            putString("text", BackgroundCheck.place(c)?.let { Fmt.placeTitle(c.context, it) } ?: c.context.getString(if (c.places.unreadable.value) R.string.widget_unreadable else R.string.kvaesitso_no_place))
                         }
                     }
                 }

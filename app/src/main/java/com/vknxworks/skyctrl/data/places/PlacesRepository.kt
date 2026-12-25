@@ -1,23 +1,38 @@
 package com.vknxworks.skyctrl.data.places
 
 import com.vknxworks.skyctrl.data.crypto.DataKeyStore
+import com.vknxworks.skyctrl.data.crypto.Found
 import com.vknxworks.skyctrl.data.crypto.SealedStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
  * Your places, in your order, with "Current location" at the top while you let SkyCtrl use where you are. Kept in
  * `places.json` in SkyCtrl's private storage, encrypted at rest (it holds where you live, most likely).
+ *
+ * When they can't be opened (the phone's secure storage doesn't answer, or lost the key in a system update) nothing
+ * changes: [unreadable] says so, nothing can be added or saved, and it is tried again. Only [startEmpty], your own
+ * choice, keeps the file aside and starts a new list; the old places join it if they ever open again.
  */
-class PlacesRepository(dir: File, keys: DataKeyStore, private val scope: CoroutineScope) {
+class PlacesRepository(
+    dir: File,
+    private val keys: DataKeyStore,
+    private val scope: CoroutineScope,
+    /** Told when a change couldn't be saved (it lasts until the app stops). */
+    private val onNotSaved: () -> Unit = {},
+    private val retries: List<Long> = listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L, 300_000L),
+) {
     private val store = SealedStore(File(dir, "places.json"), keys)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
     private val lock = Mutex()
@@ -27,37 +42,104 @@ class PlacesRepository(dir: File, keys: DataKeyStore, private val scope: Corouti
 
     private val _ready = MutableStateFlow(false)
 
-    /** True once the saved places have been read. */
+    /** True once the saved places have been read, or couldn't be ([unreadable]). */
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
+    private val _unreadable = MutableStateFlow(false)
+
+    /** There are saved places, and they can't be opened. */
+    val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
+
+    private val _mayStartEmpty = MutableStateFlow(false)
+
+    /** [unreadable], and not only because the phone's secure storage is busy; or it still was after "Try again". */
+    val mayStartEmpty: StateFlow<Boolean> = _mayStartEmpty.asStateFlow()
+
     init {
-        scope.launch(Dispatchers.IO) { load() }
+        scope.launch(Dispatchers.IO) {
+            load()
+            for (pause in retries) {
+                if (!_unreadable.value) break
+                delay(pause)
+                load()
+            }
+        }
     }
 
-    /** Reads the file once (also from the background check, which may run before anything else). */
+    /**
+     * Reads the file once (also from the background check, which may run before anything else), and once more at every
+     * call while it can't be opened.
+     */
     suspend fun load() {
         lock.withLock {
-            if (_ready.value) return
-            val p = store.read()?.let { runCatching { json.decodeFromString(Places.serializer(), String(it, Charsets.UTF_8)) }.getOrNull() }
-            if (p != null) _places.value = p.normalized()
+            if (_ready.value && !_unreadable.value) return
+            val own = if (store.exists) open(store.read()) else null
+            // Earlier versions moved what they couldn't open aside by themselves, and started without places.
+            val waiting = !store.exists && store.asides().keys.any { !it.startsWith("-") }
+            val older = store.asides().mapNotNull { (_, f) -> open(store.read(f))?.let { f to it } }
+            if (store.exists && own == null || waiting && older.isEmpty()) {
+                if (keys.state != DataKeyStore.State.BUSY) _mayStartEmpty.value = true
+                _unreadable.value = true
+                _ready.value = true
+                return
+            }
+            val all = older.fold(own ?: Places()) { now, (_, more) -> now.with(more) }
+            _places.value = all.normalized()
+            if (older.isNotEmpty() && save(_places.value) && _places.value.holds(older.map { it.second })) older.forEach { (f, _) -> f.delete() }
+            _unreadable.value = false
+            _mayStartEmpty.value = false
             _ready.value = true
         }
     }
 
+    private fun open(found: Found): Places? =
+        found.bytes?.let { runCatching { json.decodeFromString(Places.serializer(), String(it, Charsets.UTF_8)) }.getOrNull() }
+
+    private fun save(p: Places) = store.write(json.encodeToString(Places.serializer(), p).toByteArray(Charsets.UTF_8))
+
+    /** "Try again". True when the places are there. */
+    suspend fun retry(): Boolean {
+        keys.reset()
+        load()
+        if (_unreadable.value) _mayStartEmpty.value = true
+        return !_unreadable.value
+    }
+
+    /** Your choice when the places can't be opened: keeps them aside and starts a new list. False: nothing changed. */
+    suspend fun startEmpty(): Boolean = withContext(Dispatchers.IO) {
+        lock.withLock {
+            if (!_unreadable.value) return@withLock true
+            var time = System.currentTimeMillis()
+            fun end() = "-$time".also { time++ }
+            while (store.asides().keys.any { it.startsWith("-") && it.drop(1).toLongOrNull().let { t -> t != null && t >= time } }) time++
+            if (keys.startNew() == null || store.asides().any { (e, f) -> !e.startsWith("-") && !store.setAside(end(), f) } || !store.setAside(end())) {
+                return@withLock false
+            }
+            _places.value = Places()
+            _unreadable.value = false
+            _mayStartEmpty.value = false
+            true
+        }
+    }
+
+    /** The places once they were read, or null while they can't be opened: for a backup that would look whole without them. */
+    suspend fun known(): Places? {
+        _ready.first { it }
+        return lock.withLock { if (_unreadable.value) null else _places.value }
+    }
+
     fun find(id: String): Place? = _places.value.find(id)
 
-    /** Changes the places with [f] and saves them. */
+    /** Changes the places with [f] and saves them. Nothing changes while they can't be opened. */
     fun update(f: (Places) -> Places): Places {
         val next = synchronized(this) {
+            if (_unreadable.value) return _places.value
             val n = f(_places.value).normalized()
             _places.value = n
             n
         }
         scope.launch(Dispatchers.IO) {
-            lock.withLock {
-                val cur = _places.value
-                if (cur.places.isEmpty()) store.delete() else store.write(json.encodeToString(Places.serializer(), cur).toByteArray(Charsets.UTF_8))
-            }
+            if (!lock.withLock { _unreadable.value || save(_places.value) }) onNotSaved()
         }
         return next
     }
