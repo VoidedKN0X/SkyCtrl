@@ -19,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 
 /** Your places when the phone's secure storage doesn't give the key: never replaced, never saved unencrypted. */
@@ -42,7 +43,14 @@ class PlacesRepositoryTest {
     @After fun tearDown() { scope.cancel(); dir.deleteRecursively() }
 
     private suspend fun start() = PlacesRepository(dir, DataKeyStore(dir, hw), scope, { notSaved++ }, emptyList()).also { it.load() }
-    private fun files() = dir.listFiles()!!.filter { it.isFile }.associate { it.name to it.readBytes().toList() }
+    /** Every file with what is in it. Only the .tmp of a save that is still going on may be gone before it is read. */
+    private fun files() = dir.listFiles()!!.filterNot { it.isDirectory }.mapNotNull { f ->
+        try {
+            f.name to f.readBytes().toList()
+        } catch (e: IOException) {
+            if (f.name.endsWith(".tmp") && !f.exists()) null else throw e
+        }
+    }.toMap()
     private fun PlacesRepository.names() = places.value.places.map { it.id }
     private suspend fun until(what: () -> Boolean) = withTimeout(5_000) { while (!what()) delay(5) }
     private suspend fun add(vararg ids: String): PlacesRepository {
