@@ -65,6 +65,7 @@ fun BackupGroup() {
             val own = c.settings.settings.value.takeIf { it.own }
             val places = c.places.known()
             if (own == null || places == null) {
+                withContext(Dispatchers.IO) { com.vknxworks.skyctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
                 withContext(Dispatchers.Main) { Toast.makeText(app, if (own == null) R.string.settings_unreadable else R.string.unreadable_title, Toast.LENGTH_LONG).show() }
                 return@launch
             }
