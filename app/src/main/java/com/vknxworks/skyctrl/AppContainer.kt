@@ -10,14 +10,11 @@ import com.vknxworks.skyctrl.data.lock.LockReset
 import com.vknxworks.skyctrl.data.lock.LockVault
 import com.vknxworks.skyctrl.data.notify.NotifyState
 import com.vknxworks.skyctrl.data.places.Locator
-import com.vknxworks.skyctrl.data.places.Places
 import com.vknxworks.skyctrl.data.places.PlacesRepository
-import com.vknxworks.skyctrl.data.settings.AppSettings
 import com.vknxworks.skyctrl.data.share.WeatherShare
 import com.vknxworks.skyctrl.data.settings.SettingsRepository
 import com.vknxworks.skyctrl.data.weather.WeatherRepository
 import com.vknxworks.skyctrl.ui.lock.AppLock
-import com.vknxworks.skyctrl.ui.theme.PulseAccent
 import com.vknxworks.skyctrl.widget.SkyWidgets
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -87,10 +84,8 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { vault.setUp(pin) }
     }
 
-    /** Turns the app lock off (after the PIN was confirmed). */
-    fun disableLock() {
-        vault.disable()
-    }
+    /** After the PIN was confirmed. Nothing is sealed with the lock here. Throws, still on, when it can't or the app locked. */
+    fun disableLock() = vault.turnOff()
 
     /**
      * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot

@@ -4,6 +4,21 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.3.4 (2026-12-26)
+
+CHECKED_LINE
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- With the phone on its side, the PIN keys are beside the title. Before, some or all of them were below the edge of the screen.
+- The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## v0.3.3 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up places and stand-ins for busy and lost keys, without internet and without a crash. **A list saved unencrypted:** 0.3.1 with a lost key wrote one; 0.3.2 opened it and left it readable; this version encrypted it just by opening it, also after an update with the app lock on, and the place was still there after a restart. While no key could be had, it stayed as it was, and a change was answered with the new "Not saved" text. When the old key worked again, the older places joined it. **Done with taps:** the PIN after the update, turning the lock off and on again, moving a place, removing one, and "Forgot PIN?" to the end, after which only the lock's own switched-off files were left. **Done with a test command, with reading slowed down on purpose:** a change asked for while the places were still being read, which 0.3.2 lost and this version kept. **Not tried:** a full storage, the update straight from 0.3.1, widgets, notifications, weather from the internet, your location, a phone that really lost its keys, and a real fingerprint.

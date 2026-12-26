@@ -65,7 +65,6 @@ import com.vknxworks.skyctrl.ui.components.GroupSwitch
 import com.vknxworks.skyctrl.ui.components.ScreenTopBar
 import com.vknxworks.skyctrl.ui.lock.AppLock
 import com.vknxworks.skyctrl.ui.lock.PinRequest
-import com.vknxworks.skyctrl.ui.lock.findActivity
 import com.vknxworks.skyctrl.ui.places.rememberLocationSwitch
 import com.vknxworks.skyctrl.ui.theme.PulseAccent
 import com.vknxworks.skyctrl.data.share.ShareApp
@@ -314,26 +313,7 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
                 checked = c.vault.biometricEnabled,
                 icon = Icons.Outlined.Fingerprint,
             ) { on ->
-                if (!on) {
-                    c.vault.disableBiometric()
-                } else if (bioAvailable) {
-                    val activity = context.findActivity()
-                    val cipher = c.vault.biometricEnrolCipher()
-                    if (activity == null || cipher == null) {
-                        Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                    } else {
-                        AppLock.biometricPrompt(
-                            activity,
-                            context.getString(R.string.lock_fingerprint_enable_title),
-                            context.getString(R.string.lock_fingerprint_enable_subtitle),
-                            cipher,
-                        ) { unlocked ->
-                            if (!c.vault.finishBiometricEnrol(unlocked)) {
-                                Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                }
+                if (!on) c.vault.disableBiometric() else if (bioAvailable) AppLock.request = PinRequest.FINGERPRINT
             }
             GroupChoice(
                 stringResource(R.string.lock_again),

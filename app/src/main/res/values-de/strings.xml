@@ -51,6 +51,7 @@
     <string name="lock_repeat_pin">Dieselbe PIN noch einmal eingeben</string>
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>
@@ -87,7 +88,7 @@
     <string name="app_lock_subtitle">Beim Öffnen von SkyCtrl nach einer App-PIN (und optional deinem Fingerabdruck) fragen</string>
     <string name="lock_prompt_subtitle">Deine Orte und ihr Wetter</string>
     <string name="lock_forgot_body">Die PIN lässt sich nicht wiederherstellen. SkyCtrl entfernt deine Orte und ihre gespeicherten Vorhersagen (das schützt die Sperre), setzt die Einstellungen zurück und schaltet die App-Sperre aus.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von SkyCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_enable_intro">Mindestens %1$d Ziffern, anders als die PIN deines Telefons. Wenn du sie vergisst, muss SkyCtrl deine Orte entfernen.</string>
     <string name="backup_footer">Eine Datei mit deinen Orten und Einstellungen. Nie deine PIN oder App-Sperre und nie dein Standort.</string>
     <string name="backup_save">In eine Datei sichern</string>
