@@ -74,7 +74,7 @@ fun BackupGroup() {
             )
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
-                    app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+                    com.vknxworks.skyctrl.data.ChosenFile.write(app.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }
             }.isSuccess
             withContext(Dispatchers.Main) {
