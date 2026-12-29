@@ -4,6 +4,18 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.3.5 (2026-12-29)
+
+### Changed
+- The app icon is cleaner: the tip of a sun ray no longer shows beside the cloud, and the kinks in the cloud's edge are gone.
+
+### Fixed
+- With large text or the phone on its side, a question's title and words scroll together, so the end can be reached.
+- A question's buttons go under each other when they don't fit beside each other.
+- A settings file that couldn't be written to its end is deleted, not left half.
+
+**Correction to 0.3.4:** its notes say that a made-up finger opened the app on the emulator. In that test build the app's key wasn't tied to the finger as it is in the released app, so it only showed the steps on the screen, not the key itself.
+
 ## v0.3.4 (2026-12-27)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up places and no internet; no crash was logged. **Update:** from 0.3.3 with the app lock on; the PIN still worked and both places were there. **App lock:** turning it off and on again, each with a restart; Cancel and Back tapped while it was being turned off and on; and the PIN page with the phone on its side, in Dutch and German with large text, where digits already typed stayed. **Fingerprint, with a made-up finger:** turning it on asked for the PIN first; a wrong PIN, Back and Cancel left it off, and it went on after the right one. **"Forgot PIN?"** to the end; a place added after that was still there after a restart. **Settings that can't be read** (damaged with a test command): saving them to a file left no file behind, and a file that was already there stayed as it was. **Looks:** all tabs and the settings in the light theme and with large and the largest text, and the first page in Dutch, German and French. **On an Android emulator:** the update, the PIN page and the looks again, and a made-up finger with Android's own question: the finger opened the app, a wrong one didn't, Cancel left the switch off, and a finger that came after the PIN had been asked again turned nothing on; and with the final version, the whole settings page in English at the normal text size and in Dutch and German at twice the size, where every text was there whole and a tapped switch went on and off again. It opened in 0.31 seconds; 0.3.3 needed 0.43 (three starts each). **Only read in the code, not tried:** turning the lock off just when the app locks. **Not tried:** weather from the internet (without it, every page only says that there is no forecast), your location, widgets and notifications, and a real finger.
