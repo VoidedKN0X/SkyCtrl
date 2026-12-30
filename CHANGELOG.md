@@ -4,7 +4,9 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.3.5 (2026-12-29)
+## v0.3.5 (2026-12-30)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, a made-up place and a made-up weather server on a computer; no crash was logged. **Update:** from 0.3.4 with the app lock on; the PIN still worked, a wrong one was refused, and the place was still there. Today, Hourly, Daily and Places showed the made-up forecast. **Questions:** renaming and removing a place and the one about your location, at the normal text size (they look as in 0.3.4), with larger and the largest text, and at the largest with the phone on its side, each read to its last word. A new name typed at the largest text with the keyboard open was saved, and a place was removed with the phone on its side. **"Forgot PIN?"** in English and German at the largest text, upright and on its side, read to its last word; it wasn't carried out this time. **Places and settings saved to a file:** a new one, and one that was already there and longer; both were whole. **The icon** in the app list and on the home screen, light, dark and in the wallpaper's colours. **Not tried:** a settings file that really breaks off halfway (found by reading the code, checked only with automatic tests), weather from a real service, your real location, widgets, notifications and a real finger.
 
 ### Changed
 - The app icon is cleaner: the tip of a sun ray no longer shows beside the cloud, and the kinks in the cloud's edge are gone.
