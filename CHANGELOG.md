@@ -6,8 +6,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.3.7 (2026-12-31)
 
+Checked before this release was published, with builds shrunk like the released one that could only reach a made-up weather service on a computer, and without a crash. **On a Samsung Galaxy S9,** in light mode and with a made-up place where the weather changed every hour: "Next 24 hours" and "This week", next to 0.3.6, where the moon could hardly be seen; the temperature chart, the 16 days and "Sun and moon"; every weather sign, by day and by night, on a page made for the test, in light and dark; the current weather and "Hourly" in German with the largest text, where 0.3.6 cut them off. Then updated from 0.3.6 with the app lock on: the place was kept, a wrong PIN was refused and the right one opened the app; and the app lock turned off and on again, with a restart after each. **On an Android emulator:** the same pages in light mode in English, and in German with the largest text; and the widget on the home screen with a clear night, showers, a thunderstorm, hail and a mostly clear night in light, and a clear night in dark. **Not tried:** a real weather service, and the phone's location.
+
 ### Fixed
-- **In light mode, the moon can be seen.** In "Next 24 hours", the charts, "Sun and moon" and the widget it was nearly as pale as the card behind it. Ice and hail are darker there too, and the chance of rain is a deeper blue.
+- **In light mode, the moon can be seen.** In "Next 24 hours" and "Hourly" it was nearly as pale as the card behind it. The charts, "Sun and moon" and the widget use the darker moon too. Ice and hail are darker there too, and the chance of rain is a deeper blue.
 - In the hourly charts, the unit ("°C") stands on a line of its own. It ran into the first chance of rain.
 - With large text, the last line of the current weather is whole, and "Hourly" says the weather, the rain and the wind of an hour to the end. Both were cut.
 - The raindrop of a thunderstorm falls beside the lightning, not over it.
