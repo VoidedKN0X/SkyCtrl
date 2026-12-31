@@ -6,6 +6,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -202,23 +204,25 @@ fun PlacesScreen() {
         val list = places.places
         val i = list.indexOfFirst { it.id == p.id }
         CtrlBottomSheet(onDismissRequest = { menu = null }) {
-            Text(Fmt.placeTitle(context, p), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
-                if (!p.isHere) {
-                    GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.Edit, onClick = { menu = null; newName.value = p.nickname.orEmpty(); renaming = p })
-                    if (i > 0 && list.getOrNull(i - 1)?.isHere != true) GroupRow(stringResource(R.string.move_up), icon = Icons.Outlined.ArrowUpward, onClick = { menu = null; c.places.update { it.shift(p.id, -1) } })
-                    if (i + 1 < list.size) GroupRow(stringResource(R.string.move_down), icon = Icons.Outlined.ArrowDownward, onClick = { menu = null; c.places.update { it.shift(p.id, 1) } })
-                }
-                if (settings.notifyPlace != p.id) {
-                    GroupRow(stringResource(R.string.use_for_notifications), icon = Icons.Outlined.Notifications, onClick = {
-                        menu = null
-                        c.appScope.launch { c.settings.update { it.copy(notifyPlace = p.id) } }
-                    })
-                }
-                if (p.isHere) {
-                    GroupRow(stringResource(R.string.turn_off_current_location), icon = Icons.Outlined.LocationOff, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = { menu = null; setLocation(false) })
-                } else {
-                    GroupRow(stringResource(R.string.remove), icon = Icons.Outlined.Delete, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = { menu = null; removing = p })
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(Fmt.placeTitle(context, p), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+                    if (!p.isHere) {
+                        GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.Edit, onClick = { menu = null; newName.value = p.nickname.orEmpty(); renaming = p })
+                        if (i > 0 && list.getOrNull(i - 1)?.isHere != true) GroupRow(stringResource(R.string.move_up), icon = Icons.Outlined.ArrowUpward, onClick = { menu = null; c.places.update { it.shift(p.id, -1) } })
+                        if (i + 1 < list.size) GroupRow(stringResource(R.string.move_down), icon = Icons.Outlined.ArrowDownward, onClick = { menu = null; c.places.update { it.shift(p.id, 1) } })
+                    }
+                    if (settings.notifyPlace != p.id) {
+                        GroupRow(stringResource(R.string.use_for_notifications), icon = Icons.Outlined.Notifications, onClick = {
+                            menu = null
+                            c.appScope.launch { c.settings.update { it.copy(notifyPlace = p.id) } }
+                        })
+                    }
+                    if (p.isHere) {
+                        GroupRow(stringResource(R.string.turn_off_current_location), icon = Icons.Outlined.LocationOff, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = { menu = null; setLocation(false) })
+                    } else {
+                        GroupRow(stringResource(R.string.remove), icon = Icons.Outlined.Delete, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = { menu = null; removing = p })
+                    }
                 }
             }
         }
