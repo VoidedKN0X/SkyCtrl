@@ -43,12 +43,12 @@ class PlacesRepositoryTest {
     @After fun tearDown() { scope.cancel(); dir.deleteRecursively() }
 
     private suspend fun start() = PlacesRepository(dir, DataKeyStore(dir, hw), scope, { notSaved++ }, emptyList()).also { it.load() }
-    /** Every file with what is in it. Only the .tmp of a save that is still going on may be gone before it is read. */
+    /** Every file with what is in it. Only the .tmp of a save that is still going on may be gone before it is read (and the next one there already). */
     private fun files() = dir.listFiles()!!.filterNot { it.isDirectory }.mapNotNull { f ->
         try {
             f.name to f.readBytes().toList()
         } catch (e: IOException) {
-            if (f.name.endsWith(".tmp") && !f.exists()) null else throw e
+            if (f.name.endsWith(".tmp")) null else throw e
         }
     }.toMap()
     private fun PlacesRepository.names() = places.value.places.map { it.id }
