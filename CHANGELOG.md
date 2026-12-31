@@ -9,6 +9,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 ### Fixed
 - **In light mode, the moon can be seen.** In "Next 24 hours", the charts, "Sun and moon" and the widget it was nearly as pale as the card behind it. Ice and hail are darker there too, and the chance of rain is a deeper blue.
 - In the hourly charts, the unit ("°C") stands on a line of its own. It ran into the first chance of rain.
+- With large text, the last line of the current weather is whole, and "Hourly" says the weather, the rain and the wind of an hour to the end. Both were cut.
+- The raindrop of a thunderstorm falls beside the lightning, not over it.
 
 ## v0.3.6 (2026-12-31)
 

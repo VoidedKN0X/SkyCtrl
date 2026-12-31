@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -147,7 +148,7 @@ private fun Hero(v: WeatherView) {
     ) {
         // The sky moves many times a second: the tab bar, which blurs what is behind it, must not blur again each time.
         Canvas(Modifier.matchParentSize().islandTicking()) { with(Sky) { paintSky(c.cond, c.day, clock.seconds.toDouble(), clock.lively) } }
-        Column(Modifier.fillMaxWidth().height(236.dp).padding(start = 22.dp, end = 18.dp, top = 18.dp, bottom = 18.dp)) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 236.dp).padding(start = 22.dp, end = 18.dp, top = 18.dp, bottom = 18.dp)) {
             Row {
                 Column(Modifier.weight(1f)) {
                     Text(Units.temp(u, c.temp), color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Light, lineHeight = 66.sp)

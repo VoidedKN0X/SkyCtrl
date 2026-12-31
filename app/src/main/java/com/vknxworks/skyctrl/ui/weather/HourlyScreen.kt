@@ -122,6 +122,7 @@ fun HourList(hours: List<Hour>, zone: Zone, u: UnitPrefs, now: Long, withDays: B
 /** One hour: time, symbol, condition with rain and wind, temperature; tap for the rest. */
 @Composable
 fun HourRow(h: Hour, zone: Zone, u: UnitPrefs, now: Long) {
+    val narrow = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.5f // "feels" then stands in the middle, so that the words have room
     var open by rememberSaveable(h.time) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { open = !open }.padding(horizontal = 8.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -131,18 +132,19 @@ fun HourRow(h: Hour, zone: Zone, u: UnitPrefs, now: Long) {
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.bodyLarge.fontSize * 0.5f, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize, stepSize = 0.5.sp))
             WeatherIcon(h.cond, h.day, Modifier.size(28.dp))
             Column(Modifier.weight(1f)) {
-                // With large text the middle column is narrow: two lines before anything is cut.
-                val lines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 2 else 1
+                // With large text the middle column is narrow: more lines, so that nothing is cut.
+                val lines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 8 else 1
                 Text(stringResource(Fmt.cond(h.cond)), style = MaterialTheme.typography.bodyMedium, maxLines = lines, overflow = TextOverflow.Ellipsis)
                 val bits = mutableListOf<String>()
                 h.precipProb?.let { bits += stringResource(R.string.rain_chance, Units.percent(it)) }
                 if (h.precip >= 0.05) bits += Units.precip(u, h.precip)
                 bits += "${Units.wind(u, h.wind)} ${h.windDir?.let { stringResource(Fmt.compass(it)) } ?: ""}".trim()
+                if (narrow) h.feels?.let { bits += stringResource(R.string.feels_short, Units.temp(u, it)) }
                 Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = lines, overflow = TextOverflow.Ellipsis)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(Units.temp(u, h.temp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)
-                h.feels?.let { Text(stringResource(R.string.feels_short, Units.temp(u, it)), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted) }
+                if (!narrow) h.feels?.let { Text(stringResource(R.string.feels_short, Units.temp(u, it)), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted) }
             }
         }
         AnimatedVisibility(open) {

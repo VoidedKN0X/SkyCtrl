@@ -208,7 +208,7 @@ object Sky {
                 if (cond == Cond.Hail) {
                     for ((dx, dy) in listOf(0.26f to 0.74f, 0.74f to 0.7f, 0.66f to 0.88f)) drawCircle(hail, s * 0.045f, Offset(x + s * dx, y + s * dy))
                 } else {
-                    drops(x + s * 0.22f, y + s * 0.7f, s, 1, rain)
+                    drops(x - s * 0.02f, y + s * 0.7f, s, 1, rain) // left of the bolt
                 }
             }
         }
