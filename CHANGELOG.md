@@ -6,6 +6,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.3.6 (2026-12-31)
 
+Checked before this release was published, with builds shrunk like the released one that had no network permission, and without a crash. **On a Samsung Galaxy S9:** updated from 0.3.5 with the app lock on, where a wrong PIN was refused, the right one opened the app and the place was kept; "Forgot PIN?" read to its end in German with the largest text, upright and on its side, and left with "Cancel"; and the app lock turned off and on again, with a restart after each. **On an Android emulator:** "Forgot PIN?" in German, English, Dutch and French with the largest text, upright and on its side, to its last word; the menu of a place on its side, to "Remove"; every switch and choice of the settings page changed (22), and all still so after a restart; places and settings saved to a file and restored from it in a new installation; and the search for a place on its side with the keyboard open, in English and in German with the largest text, where the typed word could be read. "Run in the background" isn't in the saved file, so notifications stay off after restoring. **Not tried:** a real weather server, and this phone's location.
+
 ### Fixed
 - **With the phone on its side, the menu of a place scrolls to its last line.**
 - **While you type in a question, the field stays in sight and the buttons come right after it.** Before, they were behind the keyboard, with large text and with the phone on its side.
