@@ -206,7 +206,7 @@ private fun NextHours(v: WeatherView) {
                     Text(if (h.time <= v.now) stringResource(R.string.now) else Units.hour(v.units, v.zone, h.time), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
                     WeatherIcon(h.cond, h.day, Modifier.size(30.dp))
                     Text(Units.temp(v.units, h.temp), style = MaterialTheme.typography.titleSmall)
-                    Text(h.precipProb?.takeIf { it >= 10.0 }?.let(Units::percent) ?: "", style = MaterialTheme.typography.bodySmall, color = Charts.RAIN)
+                    Text(h.precipProb?.takeIf { it >= 10.0 }?.let(Units::percent) ?: "", style = MaterialTheme.typography.bodySmall, color = Charts.RainText)
                 }
             }
         }

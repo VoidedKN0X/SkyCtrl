@@ -4,6 +4,12 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.3.7 (2026-12-31)
+
+### Fixed
+- **In light mode, the moon can be seen.** In "Next 24 hours", the charts, "Sun and moon" and the widget it was nearly as pale as the card behind it. Ice and hail are darker there too, and the chance of rain is a deeper blue.
+- In the hourly charts, the unit ("°C") stands on a line of its own. It ran into the first chance of rain.
+
 ## v0.3.6 (2026-12-31)
 
 Checked before this release was published, with builds shrunk like the released one that had no network permission, and without a crash. **On a Samsung Galaxy S9:** updated from 0.3.5 with the app lock on, where a wrong PIN was refused, the right one opened the app and the place was kept; "Forgot PIN?" read to its end in German with the largest text, upright and on its side, and left with "Cancel"; and the app lock turned off and on again, with a restart after each. **On an Android emulator:** "Forgot PIN?" in German, English, Dutch and French with the largest text, upright and on its side, to its last word; the menu of a place on its side, to "Remove"; every switch and choice of the settings page changed (22), and all still so after a restart; places and settings saved to a file and restored from it in a new installation; and the search for a place on its side with the keyboard open, in English and in German with the largest text, where the typed word could be read. "Run in the background" isn't in the saved file, so notifications stay off after restoring. **Not tried:** a real weather server, and this phone's location.

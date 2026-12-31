@@ -363,7 +363,7 @@ fun DayRow(d: Day, allLo: Double, allHi: Double, nowTemp: Double?, v: WeatherVie
             Cell(Fmt.dateShort(v.zone, d.time + 12 * 3600), MaterialTheme.typography.bodySmall, CtrlColors.Muted, Modifier.fillMaxWidth())
         }
         WeatherIcon(d.cond, true, Modifier.size(30.dp))
-        Cell(d.precipProb?.takeIf { it >= 10.0 }?.let(Units::percent) ?: "", MaterialTheme.typography.bodySmall, Charts.RAIN, Modifier.width(38.dp * grow), end = true)
+        Cell(d.precipProb?.takeIf { it >= 10.0 }?.let(Units::percent) ?: "", MaterialTheme.typography.bodySmall, Charts.RainText, Modifier.width(38.dp * grow), end = true)
         Cell(Units.temp(u, d.min), MaterialTheme.typography.bodyMedium, CtrlColors.Muted, Modifier.width(36.dp * grow), end = true)
         Charts.RangeBar(d.min, d.max, allLo, allHi, nowTemp, Modifier.weight(1f))
         Cell(Units.temp(u, d.max), MaterialTheme.typography.bodyMedium, CtrlColors.Text, Modifier.width(36.dp * grow))

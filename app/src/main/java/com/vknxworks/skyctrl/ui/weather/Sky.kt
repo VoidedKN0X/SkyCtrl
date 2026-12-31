@@ -100,11 +100,14 @@ object Sky {
         drawPath(path, lit)
     }
 
-    private fun DrawScope.moonIcon(cx: Float, cy: Float, r: Float) {
+    /** The moon's colour on a light card (as SkyCtrl for Linux): the pale one it has on the sky vanishes there. */
+    val MOON_ON_LIGHT: Color = hex(0x6B74A6)
+
+    private fun DrawScope.moonIcon(cx: Float, cy: Float, r: Float, c: Color) {
         // A crescent for "night" art.
         val disc = Path().apply { addOval(Rect(Offset(cx, cy), r)) }
         val bite = Path().apply { addOval(Rect(Offset(cx + r * 0.55f, cy - r * 0.35f), r * 0.85f)) }
-        drawPath(Path.combine(PathOperation.Difference, disc, bite), hex(0xE5E7EB))
+        drawPath(Path.combine(PathOperation.Difference, disc, bite), c)
     }
 
     private fun DrawScope.drops(x: Float, y: Float, s: Float, n: Int, c: Color) {
@@ -140,7 +143,7 @@ object Sky {
 
     /**
      * The condition art in a square at (x, y) of side [s]. [onLight]: on a light card the clouds are a few tones
-     * darker, or white clouds would vanish. [spin] turns the sun's rays (the hero's slow animation).
+     * darker, or white clouds would vanish; so are the moon, snow, ice and hail. [spin] turns the sun's rays (the hero's slow animation).
      */
     fun DrawScope.art(cond: Cond, day: Boolean, x: Float, y: Float, s: Float, onLight: Boolean, spin: Float = 0f) {
         val lightCloud = if (onLight) hex(0xB4BCCB) else hex(0xE8EBF2)
@@ -148,10 +151,12 @@ object Sky {
         val darkCloud = if (onLight) hex(0x646D80) else hex(0x7B8496)
         val flake = if (onLight) hex(0x7DA3D8) else Color.White
         val rain = hex(0x60A5FA)
-        val ice = hex(0xBAE6FD)
+        val ice = if (onLight) hex(0x0E9BC4) else hex(0xBAE6FD)
+        val hail = if (onLight) flake else hex(0xE0F2FE)
+        val moonColour = if (onLight) MOON_ON_LIGHT else hex(0xE5E7EB)
         fun body(small: Boolean) {
             if (day) sun(x + s * (if (small) 0.36f else 0.5f), y + s * (if (small) 0.36f else 0.5f), s * (if (small) 0.16f else 0.22f), spin)
-            else moonIcon(x + s * (if (small) 0.38f else 0.5f), y + s * (if (small) 0.36f else 0.5f), s * (if (small) 0.17f else 0.24f))
+            else moonIcon(x + s * (if (small) 0.38f else 0.5f), y + s * (if (small) 0.36f else 0.5f), s * (if (small) 0.17f else 0.24f), moonColour)
         }
         when (cond) {
             Cond.Clear -> body(false)
@@ -201,7 +206,7 @@ object Sky {
                 cloud(x + s * 0.52f, y + s * 0.42f, s * 0.72f, darkCloud)
                 bolt(x, y + s * 0.62f, s)
                 if (cond == Cond.Hail) {
-                    for ((dx, dy) in listOf(0.26f to 0.74f, 0.74f to 0.7f, 0.66f to 0.88f)) drawCircle(hex(0xE0F2FE), s * 0.045f, Offset(x + s * dx, y + s * dy))
+                    for ((dx, dy) in listOf(0.26f to 0.74f, 0.74f to 0.7f, 0.66f to 0.88f)) drawCircle(hail, s * 0.045f, Offset(x + s * dx, y + s * dy))
                 } else {
                     drops(x + s * 0.22f, y + s * 0.7f, s, 1, rain)
                 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -67,6 +68,9 @@ enum class ChartKind(@StringRes val label: Int) {
 object Charts {
     val COL = 56.dp
     val RAIN = Color(0.376f, 0.647f, 0.98f)
+
+    /** The chance of rain as text: the bars' blue is too pale to read on a light card, so a deeper one there (as SkyCtrl for Linux). */
+    val RainText: Color @Composable @ReadOnlyComposable get() = if (LocalCtrlColors.current.isDark) RAIN else Color(0xFF1D4ED8)
     private val GUST = Color(0.58f, 0.64f, 0.72f)
     private val SUN = Color(0.99f, 0.72f, 0.07f)
 
@@ -170,15 +174,16 @@ object Charts {
         val ink = CtrlColors.Text
         val acc = CtrlColors.AccentText
         val onLight = !LocalCtrlColors.current.isDark
+        val rainText = RainText
         val label = stringResource(kind.label)
         val n = hours.size.coerceAtLeast(1)
-        Canvas(Modifier.width(COL * n).height(230.dp).semantics { contentDescription = label }) {
+        Canvas(Modifier.width(COL * n).height(242.dp).semantics { contentDescription = label }) {
             val d = density
             val col = COL.toPx()
             val h = size.height
             val topIcons = if (kind == ChartKind.Temp) 34f * d else 0f
             val labelH = 18f * d
-            val bottom = h - 40f * d
+            val bottom = h - 52f * d // the hours, the chance of rain and the unit below
             val plotTop = topIcons + labelH + 6f * d
             val plotH = bottom - plotTop - 8f * d
             fun xOf(i: Int) = i * col + col / 2f
@@ -192,7 +197,7 @@ object Charts {
                 textC(m, Units.hour(u, zone, hr.time), x, bottom + 6f * d, 11f, false, ink, 0.7f)
                 if (kind == ChartKind.Temp) with(Sky) { art(hr.cond, hr.day, x - 13f * d, 6f * d, 26f * d, onLight) }
                 val pp = hr.precipProb
-                if (pp != null && pp >= 10.0 && kind != ChartKind.Precip) textC(m, Units.percent(pp), x, bottom + 22f * d, 10f, false, RAIN)
+                if (pp != null && pp >= 10.0 && kind != ChartKind.Precip) textC(m, Units.percent(pp), x, bottom + 22f * d, 10f, false, rainText)
             }
             if (hours.isEmpty()) return@Canvas
             val vals = hours.map {
@@ -282,7 +287,7 @@ object Charts {
                     }
                 }
             }
-            // A short note of the unit.
+            // A short note of the unit, under the chance of rain (beside it, it ran into the first one).
             val unit = when (kind) {
                 ChartKind.Temp -> if (u.temp == "f") "°F" else "°C"
                 ChartKind.Precip -> Units.precipUnit(u)
@@ -387,9 +392,10 @@ object Charts {
     @Composable
     fun Moon(phase: Double, size: Dp) {
         val ink = CtrlColors.Text
+        val lit = if (LocalCtrlColors.current.isDark) Color(0.93f, 0.92f, 0.86f) else Sky.MOON_ON_LIGHT
         Canvas(Modifier.size(size)) {
             val r = minOf(this.size.width, this.size.height) / 2f - 1f
-            with(Sky) { moon(this@Canvas.size.width / 2f, this@Canvas.size.height / 2f, r, phase, Color(0.93f, 0.92f, 0.86f), ink, 0.12f) }
+            with(Sky) { moon(this@Canvas.size.width / 2f, this@Canvas.size.height / 2f, r, phase, lit, ink, 0.12f) }
         }
     }
 
