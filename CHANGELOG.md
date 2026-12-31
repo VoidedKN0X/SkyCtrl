@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 ### Fixed
 - **With the phone on its side, the menu of a place scrolls to its last line.**
 - **A question with a field stays above the keyboard.** With the keyboard open, its buttons were behind it, with large text and with the phone on its side.
+- A place added and removed again in the moment SkyCtrl starts stays removed. Seldom, the change that came last was carried out first.
 
 ## v0.3.5 (2026-12-30)
 

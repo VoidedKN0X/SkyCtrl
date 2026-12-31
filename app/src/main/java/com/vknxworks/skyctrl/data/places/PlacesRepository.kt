@@ -140,30 +140,40 @@ class PlacesRepository(
 
     /**
      * Changes the places with [f] and saves them. Nothing changes while they can't be opened. Asked for before they were
-     * read, it is done right after that: it would replace the saved places otherwise.
+     * read, it is done right after that: it would replace the saved places otherwise. While such changes wait, later ones
+     * wait behind them.
      */
     fun update(f: (Places) -> Places): Places {
         val next = synchronized(this) {
             if (_unreadable.value) return _places.value
-            if (!_ready.value) {
+            if (!_ready.value || early.isNotEmpty()) {
                 early += f
                 if (early.size == 1) scope.launch(Dispatchers.IO) { afterLoading() }
                 return _places.value
             }
-            val n = f(_places.value).normalized()
-            _places.value = n
-            n
+            change(f)
         }
+        saveSoon()
+        return next
+    }
+
+    private fun change(f: (Places) -> Places): Places = f(_places.value).normalized().also { _places.value = it }
+
+    private fun saveSoon() {
         scope.launch(Dispatchers.IO) {
             if (!lock.withLock { _unreadable.value || save(_places.value) }) onNotSaved()
         }
-        return next
     }
 
     private suspend fun afterLoading() {
         load()
-        val all = synchronized(this) { early.toList().also { early.clear() } }
-        update { all.fold(it) { now, f -> f(now) } }
+        synchronized(this) {
+            val all = early.toList()
+            early.clear()
+            if (_unreadable.value) return
+            change { all.fold(it) { now, f -> f(now) } }
+        }
+        saveSoon()
     }
 
     fun select(id: String) = update { it.copy(selected = id) }

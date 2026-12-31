@@ -211,7 +211,7 @@ class PlacesRepositoryTest {
     @Test fun changesBeforeTheFirstReadingJoinTheSavedPlaces() = runBlocking {
         add("a", "b")
         // Which comes first differs, so many times, each in a folder of its own.
-        repeat(50) { n ->
+        repeat(400) { n ->
             val own = File(dir, "run$n").apply { mkdirs() }
             dir.listFiles()!!.filter { it.isFile }.forEach { it.copyTo(File(own, it.name)) }
             val r = PlacesRepository(own, DataKeyStore(own, hw), scope, { notSaved++ }, emptyList())
