@@ -16,6 +16,7 @@ import com.vknxworks.skyctrl.data.settings.SettingsRepository
 import com.vknxworks.skyctrl.data.weather.WeatherRepository
 import com.vknxworks.skyctrl.ui.lock.AppLock
 import com.vknxworks.skyctrl.widget.SkyWidgets
+import com.vknxworks.skyctrl.widget.WidgetLooks
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,9 @@ class AppContainer(val context: Context) {
     val places = PlacesRepository(context.filesDir, dataKeys, appScope, onNotSaved = {
         android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, R.string.not_saved, android.widget.Toast.LENGTH_LONG).show() }
     })
+
+    /** How each widget on the home screen looks. */
+    val looks = WidgetLooks(File(context.filesDir, "widgets"))
 
     val locator = Locator(context)
 

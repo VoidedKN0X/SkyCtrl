@@ -4,6 +4,24 @@ What changed in each SkyCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.4.0 (2027-01-01)
+
+Checked before this release was published, with made-up weather and test builds without network permission, most of them shrunk like the released one; no crash was logged. **On a Samsung Galaxy S9:** updated from 0.3.7 with a PIN set and both widgets on the home screen. Both stayed and lost their card, a wrong PIN was refused, the right one opened the app, and bold clock digits showed on the home screen. Left at rest with both widgets, twice for more than half an hour, SkyCtrl never started by itself; it started once, when the phone's text size was changed. **On an Android emulator:** the same update, then a restart, after which both widgets and their options were still there; every option changed and looked at on the home screen; two widgets with different options; one removed while the other stayed; sizes from the narrowest to a large one, on a dark, a light and a busy wallpaper, in English and German, with normal, larger and the largest text; frost and 100 °F; an old forecast, no place, no weather yet, and the weather hidden in widgets; the phone switched between 12 and 24 hours; the options opened from the home screen with the app lock on, which asked for the PIN first; and the tallest bottom panel, upright and on its side, with up to the largest text. French and Dutch were seen on one widget each. **Not tried:** a real weather service, other launchers than Android's own, and a real finger.
+
+**The widgets already on your home screen lose their card with this update** and show the time and the weather straight on your wallpaper. To get the card back: Settings > Widgets, pick the widget, then Background > Card.
+
+### New
+- **Each widget has its own options.** Long-press the widget and open its settings, or go to Settings > Widgets. You choose a card behind it and how see-through it is, white or black text, a shadow, the size, the weight of the clock, coloured or plain weather symbols, and which lines it shows. A preview shows each change over a light and a dark ground.
+
+### Changed
+- **"Weather and clock" has the time and the date on the left and the weather on the right**, at every size.
+- With the 12-hour clock, the time says AM or PM.
+- The text is white, or black on a light wallpaper, with a soft shadow. Where your launcher doesn't say how light the wallpaper is, a new wallpaper counts from the next time the widget is drawn.
+- A widget too small for everything leaves whole lines out instead of cutting them: first the high and low, then the place, then the condition.
+
+### Fixed
+- A bottom panel almost as tall as the screen no longer stops reacting to taps and Back.
+
 ## v0.3.7 (2026-12-31)
 
 Checked before this release was published, with builds shrunk like the released one that could only reach a made-up weather service on a computer, and without a crash. **On a Samsung Galaxy S9,** in light mode and with a made-up place where the weather changed every hour: "Next 24 hours" and "This week", next to 0.3.6, where the moon could hardly be seen; the temperature chart, the 16 days and "Sun and moon"; every weather sign, by day and by night, on a page made for the test, in light and dark; the current weather and "Hourly" in German with the largest text, where 0.3.6 cut them off. Then updated from 0.3.6 with the app lock on: the place was kept, a wrong PIN was refused and the right one opened the app; and the app lock turned off and on again, with a restart after each. **On an Android emulator:** the same pages in light mode in English, and in German with the largest text; and the widget on the home screen with a clear night, showers, a thunderstorm, hail and a mostly clear night in light, and a clear night in dark. **Not tried:** a real weather service, and the phone's location.

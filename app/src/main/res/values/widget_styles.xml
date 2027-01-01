@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The colours of a home-screen widget, carried by a small theme on its outermost view: the launcher draws it, with
+         its own light or dark, and SkyCtrl only names the layout. -->
+    <attr name="widgetText" format="color" />
+    <attr name="widgetMuted" format="color" />
+    <attr name="widgetShadow" format="color" />
+    <attr name="widgetShadowRadius" format="float" />
+    <attr name="widgetSurface" format="color" />
+    <!-- Which drawing of the weather symbols shows: 0 visible, 2 gone. -->
+    <attr name="widgetOnDark" format="integer" />
+    <attr name="widgetOnLight" format="integer" />
+
+    <style name="Widget.Sky" parent="" />
+
+    <style name="Widget.Sky.White" parent="Widget.Sky">
+        <item name="widgetText">@color/widget_white</item>
+        <item name="widgetMuted">@color/widget_white_muted</item>
+        <item name="widgetShadow">@android:color/transparent</item>
+        <item name="widgetShadowRadius">0</item>
+        <item name="widgetSurface">@color/widget_surface_dark</item>
+        <item name="widgetOnDark">0</item>
+        <item name="widgetOnLight">2</item>
+    </style>
+
+    <style name="Widget.Sky.White.Shadow">
+        <item name="widgetShadow">@color/widget_shadow_dark</item>
+        <item name="widgetShadowRadius">8</item>
+    </style>
+
+    <style name="Widget.Sky.Dark" parent="Widget.Sky">
+        <item name="widgetText">@color/widget_dark</item>
+        <item name="widgetMuted">@color/widget_dark_muted</item>
+        <item name="widgetShadow">@android:color/transparent</item>
+        <item name="widgetShadowRadius">0</item>
+        <item name="widgetSurface">@color/widget_surface_light</item>
+        <item name="widgetOnDark">2</item>
+        <item name="widgetOnLight">0</item>
+    </style>
+
+    <style name="Widget.Sky.Dark.Shadow">
+        <item name="widgetShadow">@color/widget_shadow_light</item>
+        <item name="widgetShadowRadius">8</item>
+    </style>
+
+    <style name="Widget.Sky.Theme" parent="Widget.Sky">
+        <item name="widgetText">@color/widget_text</item>
+        <item name="widgetMuted">@color/widget_muted</item>
+        <item name="widgetShadow">@android:color/transparent</item>
+        <item name="widgetShadowRadius">0</item>
+        <item name="widgetSurface">@color/widget_surface</item>
+        <item name="widgetOnDark">@integer/widget_on_dark</item>
+        <item name="widgetOnLight">@integer/widget_on_light</item>
+    </style>
+
+    <style name="Widget.Sky.Theme.Shadow">
+        <item name="widgetShadow">@color/widget_shadow</item>
+        <item name="widgetShadowRadius">8</item>
+    </style>
+</resources>

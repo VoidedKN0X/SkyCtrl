@@ -34,7 +34,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 - **Offline:** the last forecast of each place is kept (encrypted) and shown without a connection, marked "Offline" with when it was updated
 - **Notifications** (all off until you turn them on), with **Run in the background**: new weather warnings (from yellow, orange or red up), "rain soon" when rain is about to start in the next 2 hours, one quiet **current weather** notification that stays up to date and shows on the lock screen, and a **morning forecast** at the time you choose. Android's job scheduler runs the check every 30 minutes to 12 hours, only with a connection, batched with other apps' work, so it costs very little battery
 - **Animated backgrounds:** a light moving sky per condition (clouds, rain, snow, fog, stars, the sun's glow, lightning), only while it's on screen, resting a few seconds after your last touch; can be turned off
-- **Two home-screen widgets**, both resizable: **Weather** (temperature, condition, high and low, and the coming hours when you make it taller) and **Weather and clock** (the time, the date and the weather). A tap on the weather opens SkyCtrl; a tap on the time opens ClockCtrl or your phone's own clock app. See [what they cost](#the-widgets)
+- **Two home-screen widgets**, both resizable and without a background: **Weather** (temperature, condition, high and low, and the coming hours when you make it taller) and **Weather and clock** (the time and the date on the left, the weather on the right). Each has its own options: a card behind it, the colour of the text, a shadow, the size, the weight of the clock, coloured or plain symbols, and which lines it shows. A tap on the weather opens SkyCtrl; a tap on the time opens ClockCtrl or your phone's own clock app. See [the widgets](#the-widgets)
 - **Share weather** (off until you pick an app): with your watch through [Gadgetbridge](https://gadgetbridge.org), and with the [Kvaesitso](https://kvaesitso.mm20.de) launcher as its weather provider
 - **App shortcuts** (long-press the icon): Places, Add a place, 16-day forecast
 - **Backup and restore** of your places and settings as a file, in the same format as SkyCtrl for Linux (never the PIN, the app lock or where you are; privacy settings only get stricter)
@@ -103,15 +103,19 @@ See [Privacy](#privacy) for what happens to your data.
 - **Switch places:** tap the place's name at the top of Today, Hourly or Daily. The Places tab shows them all with their weather now; the ⋮ button renames, moves, removes a place or makes it the one notifications are about.
 - **Refresh:** forecasts refresh by themselves when they're older than 15 minutes; the refresh button at the top fetches one now.
 - **Notifications:** Settings > Notifications > **Run in the background**, then pick what you want. Android asks once whether SkyCtrl may send notifications.
-- **Widgets:** long-press an empty spot on your home screen, choose **Widgets** and look for SkyCtrl.
+- **Widgets:** long-press an empty spot on your home screen, choose **Widgets** and look for SkyCtrl. Its options: long-press the widget, or **Settings > Widgets**.
 - **Weather on your watch:** Settings > **Share weather**, then switch on Gadgetbridge.
 
 Settings and About are behind your profile picture at the top right of every tab.
 
 ## The widgets
 
+- **Options, for each widget by itself:** long-press it on the home screen and open its settings (most launchers show a pencil or a gear), or go to **Settings > Widgets** in SkyCtrl, which lists the ones you placed. A preview shows every change over a light and a dark ground.
+- **No background** unless you choose a card, which can be more or less see-through.
+- **The colour of the text** is white or black, or **Automatic**: white, and black where your launcher says that the wallpaper is light. Some launchers don't say. SkyCtrl then goes by the wallpaper's own colours the next time it draws the widget, so after a new wallpaper the colour can follow a little later. If it isn't to your liking, choose white or black yourself.
+- **Small widgets leave lines out instead of cutting them:** first the high and low, then the place (sooner when its name is too long), then the condition. The time and the temperature always stay.
 - They show the place your notifications are about: the first in your list, or the one you picked in the Places tab.
-- **They never wake the phone by themselves.** They are drawn again when SkyCtrl fetches the weather: while you use the app, or in the background check when **Run in the background** is on (at the interval you choose there). The time and date are Android's own clock text, kept running by your launcher, so they cost SkyCtrl nothing.
+- **They never wake the phone by themselves.** They are drawn again when SkyCtrl fetches the weather (while you use the app, or in the background check when **Run in the background** is on, at the interval you choose there), when you change their options or size, and when you switch the phone between 12 and 24 hours. The time and date are Android's own clock text, kept running by your launcher, so they cost SkyCtrl nothing. They follow the phone's language and its 12 or 24 hours, also where you chose something else in SkyCtrl.
 - With **Run in the background** off, a widget keeps what it showed when SkyCtrl last fetched the weather. The taller Weather widget always says from when that is, and its refresh sign fetches the weather right away.
 - **Settings > Privacy and security > Hide in widgets** leaves only the clock. The app lock doesn't hide the widgets, so use this switch if others shouldn't see your place.
 

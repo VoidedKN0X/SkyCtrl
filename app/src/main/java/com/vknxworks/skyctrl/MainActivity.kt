@@ -96,41 +96,49 @@ class MainActivity : ComponentActivity() {
             debugHooks(intent)
         }
         BackgroundCheck.apply(applicationContext)
-        enableEdgeToEdge()
-        val c = container
-        // Hidden from screenshots until the saved settings say otherwise, and no frame drawn before they're in.
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        val firstFrame = FirstFrameGate(this)
-        setContent {
-            // Follows the phone's dark theme setting. Status and navigation bars take the background colour,
-            // with light icons in dark and dark icons in light.
-            val dark = isSystemInDarkTheme()
-            DisposableEffect(dark) {
-                val bars = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-                onDispose { }
-            }
-            // Read before the settings: once this is true, the settings read below are the saved ones.
-            val loaded by c.settings.loaded.collectAsStateWithLifecycle()
-            val settings by c.settings.settings.collectAsStateWithLifecycle()
-            SideEffect { if (loaded) firstFrame.ready = true }
-            // "Hide in screenshots": FLAG_SECURE (also blanks the Recents preview). Always on, whatever the
-            // switch says, while the lock screen or a PIN screen shows.
-            val secure = !loaded || settings.hideScreenshots || lockCovering(c.vault)
-            // "Hide in recent apps": a blank Recents card; screenshots still work. Always with the app lock on,
-            // so Recents never shows what's behind the lock.
-            val blankRecents = settings.hideRecents || c.vault.enabled
-            // No overlays over the lock and PIN screens, and their content hidden from accessibility misuse.
-            GuardWindow(lockCovering(c.vault), sensitive = true)
-            LaunchedEffect(secure, blankRecents) {
-                if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                setRecentsScreenshotEnabled(!blankRecents)
-            }
-            SkyCtrlTheme(dark) {
-                // Nothing of the app is shown while the app lock is locked.
-                AppLockGate { AppRoot() }
-            }
+        showGuarded { AppRoot() }
+    }
+}
+
+/**
+ * Shows [content] as SkyCtrl's own window: behind the app lock, hidden from screenshots and Recents as the settings say,
+ * in the phone's light or dark theme.
+ */
+internal fun ComponentActivity.showGuarded(content: @androidx.compose.runtime.Composable () -> Unit) {
+    enableEdgeToEdge()
+    val c = container
+    // Hidden from screenshots until the saved settings say otherwise, and no frame drawn before they're in.
+    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    val firstFrame = FirstFrameGate(this)
+    setContent {
+        // Follows the phone's dark theme setting. Status and navigation bars take the background colour,
+        // with light icons in dark and dark icons in light.
+        val dark = isSystemInDarkTheme()
+        DisposableEffect(dark) {
+            val bars = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+            enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+            onDispose { }
+        }
+        // Read before the settings: once this is true, the settings read below are the saved ones.
+        val loaded by c.settings.loaded.collectAsStateWithLifecycle()
+        val settings by c.settings.settings.collectAsStateWithLifecycle()
+        SideEffect { if (loaded) firstFrame.ready = true }
+        // "Hide in screenshots": FLAG_SECURE (also blanks the Recents preview). Always on, whatever the
+        // switch says, while the lock screen or a PIN screen shows.
+        val secure = !loaded || settings.hideScreenshots || lockCovering(c.vault)
+        // "Hide in recent apps": a blank Recents card; screenshots still work. Always with the app lock on,
+        // so Recents never shows what's behind the lock.
+        val blankRecents = settings.hideRecents || c.vault.enabled
+        // No overlays over the lock and PIN screens, and their content hidden from accessibility misuse.
+        GuardWindow(lockCovering(c.vault), sensitive = true)
+        LaunchedEffect(secure, blankRecents) {
+            if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            setRecentsScreenshotEnabled(!blankRecents)
+        }
+        SkyCtrlTheme(dark) {
+            // Nothing of the app is shown while the app lock is locked.
+            AppLockGate { content() }
         }
     }
 }

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The home-screen widgets, dark: graphite card. -->
-    <color name="widget_surface">#FF141518</color>
-    <color name="widget_outline">#24FFFFFF</color>
-    <color name="widget_text">#FFF2F2F5</color>
-    <color name="widget_muted">#FFA0A3AD</color>
+    <!-- The home-screen widgets on a card, dark. -->
+    <color name="widget_surface">@color/widget_surface_dark</color>
+    <color name="widget_text">@color/widget_white</color>
+    <color name="widget_muted">@color/widget_white_muted</color>
+    <color name="widget_shadow">@color/widget_shadow_dark</color>
+    <integer name="widget_on_dark">0</integer>
+    <integer name="widget_on_light">2</integer>
 </resources>

@@ -143,6 +143,8 @@ fun SettingsScreen() {
 
             NotificationsGroup(settings) { after, t -> set(after, t) }
 
+            WidgetsGroup()
+
             ShareGroup(settings)
 
             BackupGroup()

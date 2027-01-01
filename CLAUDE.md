@@ -9,6 +9,7 @@ Weather for your places (forecasts, the next 2 hours, air quality and pollen, Me
 - `data/places/`: `Place.kt` (Linux's JSON field names), `PlacesRepository.kt` (sealed), `Locator.kt` (LocationManager, coarse only, no Google location services).
 - `data/settings/`: `AppSettings.kt` (Linux's keys and values), `SettingsBackup.kt` (Linux's backup format `{"app":"SkyCtrl","format":1,...}` plus Android-only privacy keys Linux ignores; privacy only gets stricter).
 - `data/notify/NotifyLogic.kt` (notify.rs decisions), `background/` (JobScheduler `CheckJobService`, `Notifier` with four channels, `DebugHooks` for debug builds).
+- `widget/`: the two home-screen widgets. `WidgetLook.kt` (one widget's options; one file per widget number in `files/widgets`, not in backups), `WidgetFit.kt` (pure: text sizes and which lines fit, tested), `WidgetPen.kt` (draws a RemoteViews for each size the launcher names), `SkyWidgets.kt` (the providers), `WidgetOptionsActivity.kt` (the launcher's way to the options; not exported). Layouts: one body per widget, six wrappers that only differ in their theme (white, dark, card; with and without shadow). The launcher reapplies onto the last drawing, so every view that one state hides must be shown again by the others.
 - `ui/weather/`: `Sky.kt` (sky.rs drawing and the animated sky), `Charts.kt` (charts.rs), `WeatherTab.kt` (header, cards, tiles), Today / Hourly / Daily / Day / Air / Alerts screens. `ui/places/` (Places tab, search, the location switch). `ui/settings/`.
 
 ## Hard rules

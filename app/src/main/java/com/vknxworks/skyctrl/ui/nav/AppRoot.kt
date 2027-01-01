@@ -74,6 +74,7 @@ import com.vknxworks.skyctrl.ui.places.PlacesGate
 import com.vknxworks.skyctrl.ui.places.PlacesScreen
 import com.vknxworks.skyctrl.ui.places.SearchScreen
 import com.vknxworks.skyctrl.ui.settings.SettingsScreen
+import com.vknxworks.skyctrl.ui.settings.WidgetOptionsScreen
 import com.vknxworks.skyctrl.ui.settings.YouScreen
 import com.vknxworks.skyctrl.ui.theme.CtrlColors
 import com.vknxworks.skyctrl.ui.theme.LocalCtrlColors
@@ -260,6 +261,7 @@ private fun AppNavHost(navController: NavHostController) {
         composable<AirRoute> { AirScreen() }
         composable<AlertsRoute> { AlertsScreen() }
         composable<SearchRoute> { SearchScreen() }
+        composable<WidgetRoute> { WidgetOptionsScreen(it.toRoute<WidgetRoute>().id, onBack = LocalNavigator.current::back) }
         composable<DayRoute> { DayScreen(it.toRoute<DayRoute>().index) }
     }
 }

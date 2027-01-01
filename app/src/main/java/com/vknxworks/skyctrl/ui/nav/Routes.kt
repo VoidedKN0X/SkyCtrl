@@ -19,3 +19,6 @@ import kotlinx.serialization.Serializable
 
 /** A day's page: [index] days from today. */
 @Serializable data class DayRoute(val index: Int)
+
+/** The options of the home-screen widget with the number [id]. */
+@Serializable data class WidgetRoute(val id: Int)

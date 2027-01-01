@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The home-screen widgets, light. -->
-    <color name="widget_surface">#FFFFFFFF</color>
-    <color name="widget_outline">#1F000000</color>
-    <color name="widget_text">#FF16171B</color>
-    <color name="widget_muted">#FF5B5F6A</color>
+    <!-- The home-screen widgets. First what follows the phone's theme (on a card), here light. -->
+    <color name="widget_surface">@color/widget_surface_light</color>
+    <color name="widget_text">@color/widget_dark</color>
+    <color name="widget_muted">@color/widget_dark_muted</color>
+    <color name="widget_shadow">@color/widget_shadow_light</color>
+    <integer name="widget_on_dark">2</integer>
+    <integer name="widget_on_light">0</integer>
+    <!-- The same in light and dark. -->
+    <color name="widget_surface_light">#FFFFFFFF</color>
+    <color name="widget_surface_dark">#FF141518</color>
+    <color name="widget_white">#FFFFFFFF</color>
+    <color name="widget_white_muted">#E6FFFFFF</color>
+    <color name="widget_dark">#FF16171B</color>
+    <color name="widget_dark_muted">#D916171B</color>
+    <color name="widget_shadow_dark">#CC000000</color>
+    <color name="widget_shadow_light">#CCFFFFFF</color>
 </resources>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Weather and clock": the time on the left, the weather on the right, both around the same middle line.
+     SkyWidgets sets the text sizes and leaves out what has no room. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        android:id="@+id/widget_card"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_card"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/widget_box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/widget_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:gravity="start"
+            android:orientation="vertical">
+
+            <TextClock
+                android:id="@+id/widget_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:shadowColor="?attr/widgetShadow"
+                android:shadowDy="1"
+                android:shadowRadius="?attr/widgetShadowRadius"
+                android:textColor="?attr/widgetText"
+                android:textSize="48dp" />
+
+            <TextClock
+                android:id="@+id/widget_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:shadowColor="?attr/widgetShadow"
+                android:shadowDy="1"
+                android:shadowRadius="?attr/widgetShadowRadius"
+                android:textColor="?attr/widgetMuted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_weather"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/widget_now"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/widget_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp">
+
+                    <ImageView
+                        android:id="@+id/widget_icon_on_dark"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="?attr/widgetOnDark" />
+
+                    <ImageView
+                        android:id="@+id/widget_icon_on_light"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="?attr/widgetOnLight" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/widget_temp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:shadowColor="?attr/widgetShadow"
+                    android:shadowDy="1"
+                    android:shadowRadius="?attr/widgetShadowRadius"
+                    android:textColor="?attr/widgetText"
+                    android:textSize="30dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_cond"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:shadowColor="?attr/widgetShadow"
+                android:shadowDy="1"
+                android:shadowRadius="?attr/widgetShadowRadius"
+                android:textColor="?attr/widgetMuted"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/widget_place"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:shadowColor="?attr/widgetShadow"
+                android:shadowDy="1"
+                android:shadowRadius="?attr/widgetShadowRadius"
+                android:textColor="?attr/widgetMuted"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/widget_range"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:shadowColor="?attr/widgetShadow"
+                android:shadowDy="1"
+                android:shadowRadius="?attr/widgetShadowRadius"
+                android:textColor="?attr/widgetMuted"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+</merge>
